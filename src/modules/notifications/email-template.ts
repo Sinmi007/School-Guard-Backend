@@ -1,27 +1,41 @@
 /**
- * The Àjò email layout: logo, white card, heading, paragraphs, one action
- * button, footer. Table-based with inline styles so it renders the same in
- * Gmail, Outlook and phone mail apps. Also produces a plain-text version.
+ * The Àjò email layout. A navy hero panel (white logo, yellow label, big
+ * heading, intro), a white body with paragraphs, detail rows, numbered steps,
+ * a highlighted callout and a full-width yellow button, then a navy footer.
+ * Table-based with inline styles so it renders the same in Gmail, Outlook and
+ * phone mail apps. Also produces a plain-text version.
  *
- * Pass user-provided values through esc() before putting them in `paragraphs`.
+ * Pass user-provided values through esc() before putting them in HTML fields.
  */
 
 const NAVY = '#0B2D5B';
+const NAVY_2 = '#123E7A';
 const YELLOW = '#FFC107';
 const TEXT = '#334155';
 const MUTED = '#64748B';
+const PANEL = '#F4F7FB';
 const FONT = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 export interface EmailContent {
   /** Inbox preview line (hidden in the body). */
   preheader: string;
+  /** Small label above the heading, e.g. "Driver invite". */
+  eyebrow?: string;
   heading: string;
-  /** Paragraphs of trusted HTML: escape any user data with esc(). */
+  /** One line under the heading in the hero panel (plain text). */
+  intro?: string;
+  /** Emoji shown in a badge on the hero panel, e.g. "🚌". */
+  icon?: string;
+  /** Body paragraphs of trusted HTML: escape any user data with esc(). */
   paragraphs: string[];
+  /** Label/value rows in a soft card (plain text, escaped here). */
+  details?: { label: string; value: string }[];
+  /** Numbered steps (trusted HTML). */
+  steps?: string[];
   /** Highlighted box, e.g. a rejection reason (trusted HTML). */
   callout?: string;
   button?: { label: string; url: string };
-  /** Small print under the button, e.g. "This link works once." (trusted HTML) */
+  /** Small print under the button (trusted HTML). */
   note?: string;
 }
 
@@ -58,23 +72,62 @@ export function renderEmail(
   appBaseUrl: string,
 ): { html: string; text: string } {
   const base = appBaseUrl.replace(/\/+$/, '');
-  const logo = `${base}/email/ajo-logo.png`;
+  const logo = `${base}/email/ajo-logo-white.png`;
   const p = (html: string) =>
-    `<p style="margin:0 0 16px;font:400 15px/1.6 ${FONT};color:${TEXT};">${html}</p>`;
+    `<p style="margin:0 0 16px;font:400 16px/1.65 ${FONT};color:${TEXT};">${html}</p>`;
 
-  const button = c.button
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;">
-        <tr><td align="center" bgcolor="${NAVY}" style="border-radius:12px;">
-          <a href="${esc(c.button.url)}" target="_blank" style="display:inline-block;padding:14px 28px;font:700 15px/1 ${FONT};color:#ffffff;text-decoration:none;border-radius:12px;">${esc(c.button.label)}</a>
-        </td></tr>
+  const hero = `
+    <tr><td style="background:${NAVY};background-image:linear-gradient(135deg,${NAVY} 0%,${NAVY_2} 100%);border-radius:24px 24px 0 0;padding:28px 32px 36px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td valign="middle"><a href="${esc(base)}" target="_blank"><img src="${esc(logo)}" width="150" alt="Àjò Safe Journey" style="display:block;border:0;width:150px;height:auto;"></a></td>
+          ${c.icon ? `<td valign="middle" align="right"><div style="display:inline-block;width:52px;height:52px;line-height:52px;text-align:center;border-radius:16px;background:rgba(255,255,255,0.12);font-size:26px;">${c.icon}</div></td>` : ''}
+        </tr>
       </table>
-      <p style="margin:0 0 16px;font:400 12px/1.5 ${FONT};color:${MUTED};">If the button doesn’t work, copy this link into your browser:<br><a href="${esc(c.button.url)}" style="color:${NAVY};word-break:break-all;">${esc(c.button.url)}</a></p>`
+      ${c.eyebrow ? `<p style="margin:28px 0 0;"><span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${YELLOW};font:700 11px/1 ${FONT};letter-spacing:0.08em;text-transform:uppercase;color:${NAVY};">${esc(c.eyebrow)}</span></p>` : ''}
+      <h1 style="margin:${c.eyebrow ? '16px' : '28px'} 0 0;font:800 28px/1.25 ${FONT};color:#ffffff;letter-spacing:-0.01em;">${esc(c.heading)}</h1>
+      ${c.intro ? `<p style="margin:12px 0 0;font:400 16px/1.55 ${FONT};color:#C9D6EA;">${esc(c.intro)}</p>` : ''}
+    </td></tr>`;
+
+  const details = c.details?.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;background:${PANEL};border-radius:16px;">
+        ${c.details
+          .map(
+            (d, i) => `<tr>
+          <td style="padding:14px 18px;${i ? 'border-top:1px solid #E2E8F0;' : ''}font:400 14px/1.4 ${FONT};color:${MUTED};">${esc(d.label)}</td>
+          <td align="right" style="padding:14px 18px;${i ? 'border-top:1px solid #E2E8F0;' : ''}font:700 14px/1.4 ${FONT};color:${NAVY};">${esc(d.value)}</td>
+        </tr>`,
+          )
+          .join('')}
+      </table>`
+    : '';
+
+  const steps = c.steps?.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;">
+        ${c.steps
+          .map(
+            (s, i) => `<tr>
+          <td valign="top" width="44" style="padding:0 0 14px;"><div style="width:32px;height:32px;line-height:32px;text-align:center;border-radius:10px;background:${NAVY};font:800 13px/32px ${FONT};color:${YELLOW};">${String(i + 1).padStart(2, '0')}</div></td>
+          <td valign="top" style="padding:5px 0 14px;font:400 15px/1.55 ${FONT};color:${TEXT};">${s}</td>
+        </tr>`,
+          )
+          .join('')}
+      </table>`
     : '';
 
   const callout = c.callout
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
-        <tr><td style="background:#FFF8E1;border-left:4px solid ${YELLOW};border-radius:8px;padding:14px 16px;font:400 14px/1.6 ${FONT};color:${TEXT};">${c.callout}</td></tr>
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;">
+        <tr><td style="background:#FFF8E1;border-left:4px solid ${YELLOW};border-radius:12px;padding:16px 18px;font:400 15px/1.6 ${FONT};color:${TEXT};">${c.callout}</td></tr>
       </table>`
+    : '';
+
+  const button = c.button
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 18px;">
+        <tr><td align="center" bgcolor="${YELLOW}" style="border-radius:14px;">
+          <a href="${esc(c.button.url)}" target="_blank" style="display:block;padding:16px 24px;font:800 16px/1.2 ${FONT};color:${NAVY};text-decoration:none;border-radius:14px;">${esc(c.button.label)}</a>
+        </td></tr>
+      </table>
+      <p style="margin:0 0 8px;font:400 12px/1.5 ${FONT};color:${MUTED};text-align:center;">Button not working? Paste this into your browser:<br><a href="${esc(c.button.url)}" style="color:${NAVY_2};word-break:break-all;">${esc(c.button.url)}</a></p>`
     : '';
 
   const html = `<!DOCTYPE html>
@@ -83,26 +136,34 @@ export function renderEmail(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
 <title>${esc(c.heading)}</title>
 </head>
-<body style="margin:0;padding:0;background:#F1F5F9;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(c.preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F1F5F9;">
-  <tr><td align="center" style="padding:32px 16px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-      <tr><td style="padding:0 4px 20px;">
-        <a href="${esc(base)}" target="_blank"><img src="${esc(logo)}" width="170" alt="Àjò Safe Journey" style="display:block;border:0;width:170px;height:auto;"></a>
-      </td></tr>
-      <tr><td style="background:#ffffff;border-radius:16px;padding:32px 28px;border-top:4px solid ${YELLOW};">
-        <h1 style="margin:0 0 16px;font:700 22px/1.3 ${FONT};color:${NAVY};">${esc(c.heading)}</h1>
+<body style="margin:0;padding:0;background:#E9EEF5;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(c.preheader)}&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E9EEF5;">
+  <tr><td align="center" style="padding:28px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:24px;">
+      ${hero}
+      <tr><td style="padding:32px 32px 24px;">
         ${c.paragraphs.map(p).join('\n')}
+        ${details}
+        ${steps}
         ${callout}
         ${button}
-        ${c.note ? `<p style="margin:0;font:400 13px/1.5 ${FONT};color:${MUTED};">${c.note}</p>` : ''}
+        ${c.note ? `<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #EEF2F7;font:400 13px/1.55 ${FONT};color:${MUTED};">${c.note}</p>` : ''}
       </td></tr>
-      <tr><td style="padding:20px 4px 0;font:400 12px/1.6 ${FONT};color:${MUTED};">
-        Àjò · Safe school journeys for Nigerian schools<br>
-        You’re receiving this because of your account or a school’s invitation on <a href="${esc(base)}" style="color:${MUTED};">Àjò</a>.
+      <tr><td style="background:${NAVY};border-radius:0 0 24px 24px;padding:24px 32px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td valign="middle"><img src="${esc(logo)}" width="96" alt="Àjò" style="display:block;border:0;width:96px;height:auto;"></td>
+            <td valign="middle" align="right" style="font:600 13px/1.4 ${FONT};"><a href="${esc(base)}" target="_blank" style="color:${YELLOW};text-decoration:none;">Open Àjò →</a></td>
+          </tr>
+          <tr><td colspan="2" style="padding-top:14px;font:400 12px/1.6 ${FONT};color:#9FB3D1;">
+            Safe school journeys for Nigerian schools.<br>
+            You’re getting this email because of your Àjò account or an invitation from a school.
+          </td></tr>
+        </table>
       </td></tr>
     </table>
   </td></tr>
@@ -111,9 +172,17 @@ export function renderEmail(
 </html>`;
 
   const text = [
+    ...(c.eyebrow ? [c.eyebrow.toUpperCase()] : []),
     c.heading,
+    ...(c.intro ? [c.intro] : []),
     '',
     ...c.paragraphs.flatMap((x) => [htmlToText(x), '']),
+    ...(c.details?.length
+      ? [...c.details.map((d) => `${d.label}: ${d.value}`), '']
+      : []),
+    ...(c.steps?.length
+      ? [...c.steps.map((s, i) => `${i + 1}. ${htmlToText(s)}`), '']
+      : []),
     ...(c.callout ? [htmlToText(c.callout), ''] : []),
     ...(c.button ? [`${c.button.label}: ${c.button.url}`, ''] : []),
     ...(c.note ? [htmlToText(c.note), ''] : []),

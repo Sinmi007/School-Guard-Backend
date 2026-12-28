@@ -21,7 +21,7 @@ describe('email template', () => {
       },
       'https://app.example/',
     );
-    expect(html).toContain('https://app.example/email/ajo-logo.png');
+    expect(html).toContain('https://app.example/email/ajo-logo-white.png');
     expect(html).toContain('Welcome aboard, Tobi');
     expect(html).toContain('href="https://app.example/driver-invitations/abc"');
     expect(html).toContain('Preview line');

@@ -164,10 +164,21 @@ export class NotificationsService {
           `New school registration: ${school.name}`,
           {
             preheader: `${school.name} is waiting for your review.`,
+            eyebrow: 'Needs review',
+            icon: '🏫',
             heading: 'A new school is waiting for approval',
+            intro:
+              'Check their details, then approve or reject them from the tower.',
             paragraphs: [
-              `<strong>${esc(school.name)}</strong> was just registered by ${esc(mainAdmin.firstName)} ${esc(mainAdmin.lastName)} (${esc(mainAdmin.email)}).`,
-              'Review their details and approve or reject the school from the Super Admin tower.',
+              'A school has just signed up on Àjò and finished onboarding.',
+            ],
+            details: [
+              { label: 'School', value: school.name },
+              {
+                label: 'Registered by',
+                value: `${mainAdmin.firstName} ${mainAdmin.lastName}`,
+              },
+              { label: 'Email', value: mainAdmin.email },
             ],
             button: {
               label: 'Review school',
@@ -198,10 +209,14 @@ export class NotificationsService {
         );
         await this.mail(admin.email, `School resubmitted: ${school.name}`, {
           preheader: `${school.name} updated its details and wants another review.`,
-          heading: 'A school resubmitted for review',
+          eyebrow: 'Resubmitted',
+          icon: '🔁',
+          heading: 'A school is ready for another look',
+          intro: 'They updated their details after being rejected.',
           paragraphs: [
-            `<strong>${esc(school.name)}</strong> updated its details after being rejected and is waiting for another review.`,
+            `<strong>${esc(school.name)}</strong> made changes and asked for a new review.`,
           ],
+          details: [{ label: 'School', value: school.name }],
           button: {
             label: 'Review school',
             url: `${this.appBaseUrl}/tower/schools`,
@@ -225,10 +240,18 @@ export class NotificationsService {
     );
     await this.mail(mainAdmin.email, `${school.name} is approved on Àjò`, {
       preheader: 'Your school is approved. Here’s how to get started.',
-      heading: 'Your school is approved',
+      eyebrow: 'Approved',
+      icon: '🎉',
+      heading: 'You’re all set, your school is approved',
+      intro: `${school.name} can now run its school transport on Àjò.`,
       paragraphs: [
-        `Hi ${esc(mainAdmin.firstName)}, good news: <strong>${esc(school.name)}</strong> has been approved on Àjò.`,
-        'You can now add your students and drivers, set up buses and routes, and invite parents so they can follow the school bus live.',
+        `Hi ${esc(mainAdmin.firstName)}, here’s how to get your first bus on the road:`,
+      ],
+      steps: [
+        '<strong>Add your students</strong>: one by one, or import a spreadsheet.',
+        '<strong>Invite your drivers</strong>: they set up their account on their phone.',
+        '<strong>Create buses and routes</strong>: search stops on the map and put students on them.',
+        '<strong>Invite parents</strong>: they follow the bus live and get alerts.',
       ],
       button: {
         label: 'Open your dashboard',
@@ -252,10 +275,13 @@ export class NotificationsService {
     );
     await this.mail(
       mainAdmin.email,
-      `Your Àjò registration needs a few changes`,
+      'Your Àjò registration needs a few changes',
       {
         preheader: `We couldn’t approve ${school.name} yet. Here’s why.`,
+        eyebrow: 'Action needed',
+        icon: '📝',
         heading: 'Your registration needs a few changes',
+        intro: 'Nothing is lost: fix the details below and resubmit.',
         paragraphs: [
           `Hi ${esc(mainAdmin.firstName)}, we couldn’t approve <strong>${esc(school.name)}</strong> yet.`,
         ],
@@ -281,10 +307,16 @@ export class NotificationsService {
       `You’re invited to help run ${school.name} on Àjò`,
       {
         preheader: `${school.name} invited you to manage its school transport on Àjò.`,
-        heading: `You’re invited to help run ${school.name}`,
+        eyebrow: 'Manager invite',
+        icon: '🤝',
+        heading: `Join ${school.name} on Àjò`,
+        intro: 'You’ve been invited to help run the school’s transport.',
         paragraphs: [
-          `Hi ${esc(invitation.firstName)}, <strong>${esc(school.name)}</strong> has invited you to be a manager on Àjò.`,
-          'As a manager you can look after students, drivers, buses, routes and parents, and follow every trip live.',
+          `Hi ${esc(invitation.firstName)}, as a manager you can look after students, drivers, buses, routes and parents, and follow every trip live.`,
+        ],
+        details: [
+          { label: 'School', value: school.name },
+          { label: 'Role', value: 'Manager' },
         ],
         button: { label: 'Accept invitation', url: acceptUrl },
         note: 'This link works once and expires soon. If you weren’t expecting it, you can ignore this email.',
@@ -305,13 +337,24 @@ export class NotificationsService {
       {
         preheader:
           'Set up your driver account to see your bus, route and stops.',
+        eyebrow: 'Driver invite',
+        icon: '🚌',
         heading: `Welcome aboard, ${driver.firstName}`,
+        intro: `${school.name} has added you as a driver.`,
         paragraphs: [
-          `<strong>${esc(school.name)}</strong> has added you as a driver on Àjò.`,
-          'Set up your account on your phone to see your bus, your route and stops, and the children to pick up. When you start a trip, parents can follow the bus live.',
+          'Set up your account on the phone you’ll drive with. It takes a minute:',
+        ],
+        steps: [
+          'Tap the button below and choose a password.',
+          'See your bus, your route and the children at each stop.',
+          'Start a trip: parents follow the bus live, and the app guides you stop by stop.',
+        ],
+        details: [
+          { label: 'School', value: school.name },
+          { label: 'Link expires', value: 'In 7 days' },
         ],
         button: { label: 'Set up my account', url: acceptUrl },
-        note: 'Open this on the phone you’ll use while driving. The link works once and expires in 7 days.',
+        note: 'The link works once. If it expires, ask your school for a new one.',
       },
     );
   }
@@ -350,11 +393,17 @@ export class NotificationsService {
       `Follow your child’s school bus with ${school.name}`,
       {
         preheader: `${school.name} uses Àjò: see the school bus live and get alerts.`,
-        heading: 'Follow your child’s school bus',
+        eyebrow: 'Parent invite',
+        icon: '📍',
+        heading: 'Know exactly where the school bus is',
+        intro: `${school.name} uses Àjò to keep parents updated.`,
         paragraphs: [
-          `Hello, <strong>${esc(school.name)}</strong> uses Àjò to keep parents updated about school transport.`,
-          'With Àjò you can see the bus on a live map, get an alert when it’s about 5 minutes from your stop, and know when your child has boarded and been dropped off.',
-          '<strong>To get started:</strong> create your parent account, then add your child using their student ID and date of birth. The school will confirm your request.',
+          'See the bus on a live map, get an alert when it’s about 5 minutes from your stop, and know when your child boards and is dropped off.',
+        ],
+        steps: [
+          '<strong>Create your parent account</strong> with the button below.',
+          '<strong>Add your child</strong> using their student ID and date of birth.',
+          '<strong>The school confirms you</strong>, and you’ll see their bus straight away.',
         ],
         button: { label: 'Create my parent account', url },
       },
@@ -413,14 +462,18 @@ export class NotificationsService {
       preheader: approved
         ? 'Your Àjò parent account is ready.'
         : 'An update on your Àjò parent account.',
+      eyebrow: approved ? 'Account approved' : 'Account update',
+      icon: approved ? '✅' : '📝',
       heading: approved
         ? 'Your parent account is approved'
         : 'About your parent account',
+      intro: approved
+        ? `${school.name} has approved your account.`
+        : `${school.name} couldn’t approve your account.`,
       paragraphs: [
-        `Hi ${esc(parent.firstName)},`,
         approved
-          ? `<strong>${esc(school.name)}</strong> approved your Àjò parent account.`
-          : `<strong>${esc(school.name)}</strong> couldn’t approve your parent account.`,
+          ? `Hi ${esc(parent.firstName)}, you’re in. Add your child in the app if you haven’t yet, and turn on alerts to hear when the bus is close.`
+          : `Hi ${esc(parent.firstName)}, the school couldn’t approve your parent account.`,
       ],
       ...(!approved &&
         reason && { callout: `<strong>Reason:</strong> ${esc(reason)}` }),
@@ -458,16 +511,21 @@ export class NotificationsService {
       preheader: approved
         ? `You can now follow ${studentFirstName}’s school bus.`
         : 'An update on your request to link to a student.',
+      eyebrow: approved ? 'Child linked' : 'Link request',
+      icon: approved ? '🧒' : '📝',
       heading: approved
         ? `You’re now linked to ${studentFirstName}`
         : 'About your link request',
+      intro: approved
+        ? `${school.name} confirmed you as ${studentFirstName}’s parent or guardian.`
+        : `${school.name} couldn’t confirm your request.`,
       paragraphs: approved
         ? [
-            `Hi ${esc(parent.firstName)}, <strong>${esc(school.name)}</strong> confirmed you as ${esc(studentFirstName)}’s parent or guardian.`,
-            `You can now see ${esc(studentFirstName)}’s bus, pickup stop and trips. Turn on alerts in the app to hear when the bus is close.`,
+            `Hi ${esc(parent.firstName)}, you can now see ${esc(studentFirstName)}’s bus, pickup stop and today’s trips.`,
+            'Turn on alerts in the app to hear when the bus is about 5 minutes away.',
           ]
         : [
-            `Hi ${esc(parent.firstName)}, <strong>${esc(school.name)}</strong> couldn’t confirm your request to link to a student.`,
+            `Hi ${esc(parent.firstName)}, the school couldn’t confirm your request to link to a student.`,
           ],
       ...(!approved &&
         reason && { callout: `<strong>Reason:</strong> ${esc(reason)}` }),
