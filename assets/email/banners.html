@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<!--
+  Source of the Àjò email banner illustrations (600×260, exported at 2×).
+  Regenerate the PNGs with:  python assets/email/render-banners.py
+  Output: ../School-Guard/public/email/banners/<id>.png (served by the frontend).
+-->
+<html><head><meta charset="utf-8"><style>
+  body { margin: 0; background: #ddd; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  svg { display: block; margin: 0 0 12px; }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF2FD"/><stop offset="1" stop-color="#FFF6DD"/></linearGradient>
+    <linearGradient id="bgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6EEFB"/><stop offset="1" stop-color="#E9F7EF"/></linearGradient>
+    <linearGradient id="bgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4D6"/><stop offset="1" stop-color="#FDE7E1"/></linearGradient>
+    <linearGradient id="navyG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2D5B"/><stop offset="1" stop-color="#1A4C8F"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0B2D5B" flood-opacity="0.16"/></filter>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#0B2D5B" opacity="0.07"/></pattern>
+    <!-- sparkle -->
+    <path id="spark" d="M0-9 C1.2-2 2-1.2 9 0 C2 1.2 1.2 2 0 9 C-1.2 2 -2 1.2 -9 0 C-2-1.2 -1.2-2 0-9Z"/>
+    <!-- school bus (≈150×86) -->
+    <g id="bus">
+      <ellipse cx="75" cy="84" rx="70" ry="6" fill="#0B2D5B" opacity="0.12"/>
+      <rect x="0" y="8" width="150" height="66" rx="14" fill="#FFC107"/>
+      <rect x="0" y="8" width="150" height="16" rx="8" fill="#FFD54F"/>
+      <rect x="10" y="22" width="24" height="20" rx="4" fill="#DCEBFF"/><rect x="40" y="22" width="24" height="20" rx="4" fill="#DCEBFF"/>
+      <rect x="70" y="22" width="24" height="20" rx="4" fill="#DCEBFF"/><rect x="100" y="22" width="22" height="34" rx="4" fill="#DCEBFF"/>
+      <rect x="128" y="22" width="16" height="20" rx="4" fill="#DCEBFF"/>
+      <rect x="0" y="50" width="96" height="6" fill="#0B2D5B" opacity="0.85"/>
+      <rect x="142" y="54" width="8" height="8" rx="2" fill="#FFF3C4"/>
+      <circle cx="34" cy="74" r="12" fill="#0B2D5B"/><circle cx="34" cy="74" r="5" fill="#CBD5E1"/>
+      <circle cx="116" cy="74" r="12" fill="#0B2D5B"/><circle cx="116" cy="74" r="5" fill="#CBD5E1"/>
+    </g>
+    <!-- map pin (≈44×60) -->
+    <g id="pin">
+      <ellipse cx="22" cy="62" rx="12" ry="4" fill="#0B2D5B" opacity="0.15"/>
+      <path d="M22 0C9.8 0 0 9.6 0 21.6 0 37 22 58 22 58S44 37 44 21.6C44 9.6 34.2 0 22 0Z" fill="#0B2D5B"/>
+      <circle cx="22" cy="21" r="9" fill="#FFC107"/>
+    </g>
+    <!-- check badge (r 26) -->
+    <g id="check"><circle r="26" fill="#22C55E"/><path d="M-11 0l7 8 15-16" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <!-- person: head + shoulders (≈64×80) -->
+    <g id="person">
+      <path d="M2 80c0-20 13-32 30-32s30 12 30 32z" fill="currentColor"/>
+      <circle cx="32" cy="26" r="18" fill="#8D5A3B"/>
+      <path d="M14 22c1-12 9-18 18-18s17 6 18 16c-6-5-13-6-19-6s-12 3-17 8z" fill="#1F2937"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 1. parent: bus on a route, pin at home, phone alert -->
+<svg id="parent" width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="260" fill="url(#bgA)"/><rect width="600" height="260" fill="url(#dots)"/>
+  <circle cx="90" cy="40" r="70" fill="#fff" opacity="0.55"/><circle cx="520" cy="230" r="90" fill="#FFE9A8" opacity="0.5"/>
+  <path d="M-10 210 C 90 210, 120 140, 220 140 S 330 70, 400 70" fill="none" stroke="#0B2D5B" stroke-width="26" stroke-linecap="round" opacity="0.92"/>
+  <path d="M-10 210 C 90 210, 120 140, 220 140 S 330 70, 400 70" fill="none" stroke="#FFC107" stroke-width="3" stroke-dasharray="12 12" stroke-linecap="round"/>
+  <use href="#bus" transform="translate(118 108) scale(0.78)"/>
+  <use href="#pin" transform="translate(378 8)"/>
+  <g transform="translate(340 72)"><rect x="0" y="12" width="28" height="22" rx="3" fill="#fff"/><path d="M-4 14 14 0 32 14z" fill="#FF8A65"/><rect x="10" y="22" width="8" height="12" fill="#FFC107"/></g>
+  <g transform="translate(450 34)" filter="url(#sh)">
+    <rect width="122" height="196" rx="20" fill="url(#navyG)"/><rect x="7" y="16" width="108" height="170" rx="14" fill="#fff"/>
+    <rect x="44" y="6" width="34" height="5" rx="2.5" fill="#fff" opacity="0.5"/>
+    <rect x="15" y="28" width="92" height="64" rx="12" fill="#FFF6DA"/>
+    <text x="23" y="48" font-size="15">🚌</text><text x="44" y="47" font-size="9.5" font-weight="700" fill="#0B2D5B">Bus is close</text>
+    <text x="23" y="66" font-size="8.5" fill="#475569">About 5 min from</text><text x="23" y="79" font-size="8.5" fill="#475569">your stop</text>
+    <rect x="15" y="100" width="92" height="42" rx="10" fill="#EEF4FC"/>
+    <circle cx="31" cy="121" r="8" fill="#22C55E"/><path d="M27 121l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <text x="44" y="118" font-size="8.5" font-weight="700" fill="#0B2D5B">Ada boarded</text><text x="44" y="130" font-size="7.5" fill="#64748B">7:04 AM · Sabo</text>
+    <rect x="15" y="150" width="92" height="26" rx="10" fill="#FFC107"/><text x="61" y="167" font-size="9" font-weight="800" fill="#0B2D5B" text-anchor="middle">See the bus</text>
+  </g>
+  <use href="#spark" fill="#FFC107" transform="translate(430 30)"/><use href="#spark" fill="#0B2D5B" opacity="0.5" transform="translate(60 120) scale(0.6)"/>
+</svg>
+
+<!-- 2. driver: phone with route + start trip, steering wheel -->
+<svg id="driver" width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="260" fill="url(#bgA)"/><rect width="600" height="260" fill="url(#dots)"/>
+  <circle cx="160" cy="150" r="110" fill="#fff" opacity="0.6"/><circle cx="540" cy="40" r="70" fill="#FFE9A8" opacity="0.55"/>
+  <g transform="translate(70 70)">
+    <circle cx="80" cy="80" r="74" fill="none" stroke="#0B2D5B" stroke-width="16"/>
+    <circle cx="80" cy="80" r="20" fill="#0B2D5B"/><circle cx="80" cy="80" r="8" fill="#FFC107"/>
+    <path d="M80 60 V12 M62 90 L20 112 M98 90 L140 112" stroke="#0B2D5B" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(300 18)" filter="url(#sh)">
+    <rect width="142" height="228" rx="22" fill="url(#navyG)"/><rect x="8" y="18" width="126" height="200" rx="15" fill="#fff"/>
+    <rect x="52" y="7" width="38" height="5" rx="2.5" fill="#fff" opacity="0.5"/>
+    <rect x="16" y="28" width="110" height="92" rx="12" fill="#EEF4FC"/>
+    <path d="M30 104 C 50 104, 50 70, 72 70 S 96 44, 112 44" fill="none" stroke="#0B2D5B" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="30" cy="104" r="6" fill="#94A3B8"/><circle cx="72" cy="70" r="7" fill="#0B2D5B" stroke="#fff" stroke-width="2"/><circle cx="112" cy="44" r="6" fill="#FFC107" stroke="#0B2D5B" stroke-width="2"/>
+    <text x="16" y="138" font-size="8" font-weight="700" fill="#64748B">NEXT STOP · 1 OF 3</text>
+    <text x="16" y="154" font-size="13" font-weight="800" fill="#0B2D5B">Sabo</text>
+    <text x="16" y="167" font-size="8" fill="#64748B">2 children · 4 min away</text>
+    <rect x="16" y="178" width="110" height="28" rx="10" fill="#FFC107"/><text x="71" y="196" font-size="10" font-weight="800" fill="#0B2D5B" text-anchor="middle">Start trip</text>
+  </g>
+  <use href="#bus" transform="translate(458 168) scale(0.62)"/>
+  <use href="#spark" fill="#FFC107" transform="translate(470 70)"/><use href="#spark" fill="#0B2D5B" opacity="0.45" transform="translate(260 40) scale(0.6)"/>
+</svg>
+
+<!-- 3. approved: school with big check + confetti -->
+<svg id="approved" width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="260" fill="url(#bgB)"/><rect width="600" height="260" fill="url(#dots)"/>
+  <circle cx="300" cy="150" r="120" fill="#fff" opacity="0.6"/>
+  <g transform="translate(200 52)">
+    <ellipse cx="100" cy="186" rx="120" ry="10" fill="#0B2D5B" opacity="0.1"/>
+    <rect x="10" y="70" width="180" height="112" rx="6" fill="#fff" filter="url(#sh)"/>
+    <path d="M-4 76 100 16 204 76z" fill="#0B2D5B"/>
+    <rect x="96" y="-14" width="4" height="34" fill="#0B2D5B"/><path d="M100 -14h30l-8 9 8 9h-30z" fill="#FFC107"/>
+    <circle cx="100" cy="52" r="12" fill="#FFC107"/><circle cx="100" cy="52" r="5" fill="#0B2D5B"/>
+    <rect x="30" y="92" width="30" height="26" rx="4" fill="#DCEBFF"/><rect x="140" y="92" width="30" height="26" rx="4" fill="#DCEBFF"/>
+    <rect x="30" y="132" width="30" height="26" rx="4" fill="#DCEBFF"/><rect x="140" y="132" width="30" height="26" rx="4" fill="#DCEBFF"/>
+    <rect x="80" y="122" width="40" height="60" rx="6" fill="#0B2D5B"/><circle cx="111" cy="152" r="2.5" fill="#FFC107"/>
+  </g>
+  <use href="#check" transform="translate(418 86) scale(1.25)"/>
+  <g opacity="0.9">
+    <rect x="110" y="40" width="10" height="16" rx="2" fill="#FFC107" transform="rotate(25 115 48)"/><rect x="480" y="160" width="10" height="16" rx="2" fill="#0B2D5B" transform="rotate(-20 485 168)"/>
+    <rect x="150" y="190" width="9" height="14" rx="2" fill="#22C55E" transform="rotate(40 154 197)"/><rect x="520" y="60" width="9" height="14" rx="2" fill="#FF8A65" transform="rotate(-35 524 67)"/>
+    <circle cx="90" cy="130" r="6" fill="#FF8A65"/><circle cx="500" cy="220" r="5" fill="#FFC107"/><circle cx="440" cy="30" r="5" fill="#22C55E"/>
+  </g>
+  <use href="#spark" fill="#FFC107" transform="translate(80 80)"/><use href="#spark" fill="#22C55E" transform="translate(540 120) scale(0.8)"/>
+</svg>
+
+<!-- 4. action needed: clipboard checklist + pencil -->
+<svg id="action" width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="260" fill="url(#bgC)"/><rect width="600" height="260" fill="url(#dots)"/>
+  <circle cx="300" cy="140" r="115" fill="#fff" opacity="0.6"/>
+  <g transform="translate(222 26)" filter="url(#sh)">
+    <rect width="156" height="210" rx="16" fill="#0B2D5B"/><rect x="12" y="20" width="132" height="178" rx="10" fill="#fff"/>
+    <rect x="50" y="-8" width="56" height="22" rx="8" fill="#FFC107"/>
+    <circle cx="34" cy="56" r="9" fill="#22C55E"/><path d="M30 56l3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <rect x="52" y="51" width="74" height="10" rx="5" fill="#CBD5E1"/>
+    <circle cx="34" cy="92" r="9" fill="#22C55E"/><path d="M30 92l3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <rect x="52" y="87" width="60" height="10" rx="5" fill="#CBD5E1"/>
+    <circle cx="34" cy="128" r="9" fill="#FFC107"/><text x="34" y="132" font-size="12" font-weight="900" fill="#0B2D5B" text-anchor="middle">!</text>
+    <rect x="52" y="123" width="74" height="10" rx="5" fill="#FFE29A"/>
+    <rect x="24" y="152" width="108" height="30" rx="8" fill="#FFF6DA" stroke="#FFC107" stroke-dasharray="4 3"/>
+  </g>
+  <g transform="translate(372 118) rotate(38)">
+    <rect width="20" height="120" rx="4" fill="#FFC107"/><rect y="0" width="20" height="16" rx="4" fill="#FF8A65"/>
+    <rect y="16" width="20" height="6" fill="#CBD5E1"/><path d="M0 120h20l-10 22z" fill="#F5D7A1"/><path d="M6 133h8l-4 9z" fill="#0B2D5B"/>
+  </g>
+  <use href="#spark" fill="#FFC107" transform="translate(160 70)"/><use href="#spark" fill="#0B2D5B" opacity="0.45" transform="translate(460 60) scale(0.7)"/>
+  <circle cx="140" cy="190" r="22" fill="#FFC107" opacity="0.35"/><circle cx="470" cy="210" r="14" fill="#FF8A65" opacity="0.35"/>
+</svg>
+
+<!-- 5. manager: dashboard + team -->
+<svg id="manager" width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="260" fill="url(#bgA)"/><rect width="600" height="260" fill="url(#dots)"/>
+  <circle cx="440" cy="130" r="110" fill="#fff" opacity="0.6"/>
+  <g transform="translate(250 40)" filter="url(#sh)">
+    <rect width="260" height="170" rx="16" fill="#fff"/><rect width="260" height="34" rx="16" fill="#0B2D5B"/><rect y="18" width="260" height="16" fill="#0B2D5B"/>
+    <circle cx="20" cy="17" r="5" fill="#FFC107"/><rect x="34" y="13" width="70" height="8" rx="4" fill="#fff" opacity="0.6"/>
+    <rect x="16" y="50" width="70" height="44" rx="10" fill="#EEF4FC"/><text x="26" y="68" font-size="8" fill="#64748B">Buses</text><text x="26" y="86" font-size="15" font-weight="800" fill="#0B2D5B">12</text>
+    <rect x="95" y="50" width="70" height="44" rx="10" fill="#FFF6DA"/><text x="105" y="68" font-size="8" fill="#64748B">On time</text><text x="105" y="86" font-size="15" font-weight="800" fill="#0B2D5B">98%</text>
+    <rect x="174" y="50" width="70" height="44" rx="10" fill="#E9F7EF"/><text x="184" y="68" font-size="8" fill="#64748B">Students</text><text x="184" y="86" font-size="15" font-weight="800" fill="#0B2D5B">340</text>
+    <rect x="16" y="140" width="22" height="16" rx="3" fill="#DCEBFF"/><rect x="46" y="124" width="22" height="32" rx="3" fill="#93B4E6"/>
+    <rect x="76" y="114" width="22" height="42" rx="3" fill="#0B2D5B"/><rect x="106" y="130" width="22" height="26" rx="3" fill="#FFC107"/>
+    <path d="M150 148 C 170 140, 180 120, 200 124 S 230 106, 244 108" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <use href="#person" color="#0B2D5B" transform="translate(70 92) scale(1.25)"/>
+  <use href="#person" color="#FFC107" transform="translate(140 110) scale(1.05)"/>
+  <circle cx="200" cy="96" r="16" fill="#22C55E"/><path d="M193 96h14M200 89v14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+  <use href="#spark" fill="#FFC107" transform="translate(220 40)"/><use href="#spark" fill="#0B2D5B" opacity="0.45" transform="translate(560 220) scale(0.7)"/>
+</svg>
+
+<!-- 6. review: application card + magnifier -->
+<svg id="review" width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="260" fill="url(#bgA)"/><rect width="600" height="260" fill="url(#dots)"/>
+  <circle cx="290" cy="130" r="115" fill="#fff" opacity="0.6"/>
+  <g transform="translate(190 38)" filter="url(#sh)">
+    <rect width="200" height="186" rx="16" fill="#fff"/>
+    <rect x="18" y="20" width="44" height="44" rx="12" fill="#0B2D5B"/>
+    <path d="M24 46 40 34 56 46z" fill="#FFC107"/><rect x="29" y="46" width="22" height="12" fill="#fff"/>
+    <rect x="72" y="26" width="96" height="10" rx="5" fill="#0B2D5B"/><rect x="72" y="44" width="70" height="8" rx="4" fill="#CBD5E1"/>
+    <rect x="18" y="82" width="164" height="8" rx="4" fill="#E2E8F0"/><rect x="18" y="100" width="140" height="8" rx="4" fill="#E2E8F0"/>
+    <rect x="18" y="118" width="152" height="8" rx="4" fill="#E2E8F0"/>
+    <rect x="18" y="144" width="74" height="24" rx="12" fill="#FFF6DA" stroke="#FFC107"/><text x="55" y="160" font-size="9" font-weight="800" fill="#B45309" text-anchor="middle">PENDING</text>
+  </g>
+  <g transform="translate(350 96)">
+    <circle cx="40" cy="40" r="34" fill="#DCEBFF" opacity="0.6" stroke="#0B2D5B" stroke-width="10"/>
+    <path d="M66 66 L104 104" stroke="#0B2D5B" stroke-width="16" stroke-linecap="round"/>
+    <path d="M24 32 a20 20 0 0 1 18 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <use href="#spark" fill="#FFC107" transform="translate(140 60)"/><use href="#spark" fill="#0B2D5B" opacity="0.45" transform="translate(480 60) scale(0.7)"/>
+  <circle cx="120" cy="200" r="20" fill="#FFC107" opacity="0.35"/>
+</svg>
+
+<!-- 7. child linked: parent + child connected -->
+<svg id="child" width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="260" fill="url(#bgB)"/><rect width="600" height="260" fill="url(#dots)"/>
+  <circle cx="300" cy="140" r="120" fill="#fff" opacity="0.6"/>
+  <use href="#person" color="#0B2D5B" transform="translate(150 70) scale(1.7)"/>
+  <g transform="translate(372 108) scale(1.2)">
+    <path d="M2 80c0-18 11-28 26-28s26 10 26 28z" fill="#FFC107"/><rect x="40" y="56" width="18" height="24" rx="5" fill="#FF8A65"/>
+    <circle cx="28" cy="34" r="16" fill="#A0673F"/><path d="M12 30c2-10 8-14 16-14s14 4 16 13c-5-3-11-4-16-4s-11 2-16 5z" fill="#1F2937"/>
+  </g>
+  <path d="M262 150 C 300 110, 330 110, 368 150" fill="none" stroke="#0B2D5B" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round"/>
+  <g transform="translate(300 98)"><path d="M15 26 C -8 10, 2 -6, 15 4 C 28 -6, 38 10, 15 26Z" fill="#FF6B6B"/></g>
+  <use href="#check" transform="translate(470 72) scale(0.8)"/>
+  <use href="#bus" transform="translate(40 176) scale(0.45)"/>
+  <use href="#spark" fill="#FFC107" transform="translate(120 60)"/><use href="#spark" fill="#22C55E" transform="translate(520 200) scale(0.8)"/>
+</svg>
+
+<!-- 8. account approved: shield + phone -->
+<svg id="account" width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="260" fill="url(#bgB)"/><rect width="600" height="260" fill="url(#dots)"/>
+  <circle cx="300" cy="130" r="115" fill="#fff" opacity="0.6"/>
+  <g transform="translate(230 20)" filter="url(#sh)">
+    <path d="M70 0 L140 26 V96 C140 150 104 190 70 210 C36 190 0 150 0 96 V26Z" fill="url(#navyG)"/>
+    <path d="M70 18 L124 38 V96 C124 138 96 170 70 186 C44 170 16 138 16 96 V38Z" fill="#fff" opacity="0.12"/>
+    <path d="M42 104 l20 22 38 -44" fill="none" stroke="#FFC107" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(410 70)" filter="url(#sh)">
+    <rect width="86" height="150" rx="16" fill="#0B2D5B"/><rect x="6" y="14" width="74" height="128" rx="11" fill="#fff"/>
+    <circle cx="43" cy="52" r="18" fill="#E9F7EF"/><path d="M35 52l6 6 11-12" stroke="#22C55E" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="16" y="82" width="54" height="8" rx="4" fill="#0B2D5B"/><rect x="22" y="96" width="42" height="6" rx="3" fill="#CBD5E1"/>
+    <rect x="16" y="114" width="54" height="18" rx="7" fill="#FFC107"/>
+  </g>
+  <use href="#spark" fill="#FFC107" transform="translate(170 60)"/><use href="#spark" fill="#22C55E" transform="translate(520 40) scale(0.8)"/>
+  <circle cx="150" cy="190" r="22" fill="#22C55E" opacity="0.25"/>
+</svg>
+</body></html>

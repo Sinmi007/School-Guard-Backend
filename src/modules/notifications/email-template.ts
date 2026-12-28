@@ -1,7 +1,9 @@
 /**
- * The Àjò email layout. A navy hero panel (white logo, yellow label, big
- * heading, intro), a white body with paragraphs, detail rows, numbered steps,
- * a highlighted callout and a full-width yellow button, then a navy footer.
+ * The Àjò email layout (rich design). White header with the logo and a yellow
+ * label, an illustrated banner, a big heading and intro, then paragraphs,
+ * detail rows, numbered steps, a highlighted callout, a full-width yellow
+ * button and a navy footer. The previous, plainer design is kept in
+ * email-template.basic.ts (EMAIL_DESIGN=basic).
  * Table-based with inline styles so it renders the same in Gmail, Outlook and
  * phone mail apps. Also produces a plain-text version.
  *
@@ -24,8 +26,17 @@ export interface EmailContent {
   heading: string;
   /** One line under the heading in the hero panel (plain text). */
   intro?: string;
-  /** Emoji shown in a badge on the hero panel, e.g. "🚌". */
-  icon?: string;
+  /** Illustration under the header: a file in the frontend's public/email/banners/
+      (source art: assets/email/banners.html). */
+  banner?:
+    | 'parent'
+    | 'driver'
+    | 'approved'
+    | 'action'
+    | 'manager'
+    | 'review'
+    | 'child'
+    | 'account';
   /** Body paragraphs of trusted HTML: escape any user data with esc(). */
   paragraphs: string[];
   /** Label/value rows in a soft card (plain text, escaped here). */
@@ -72,21 +83,24 @@ export function renderEmail(
   appBaseUrl: string,
 ): { html: string; text: string } {
   const base = appBaseUrl.replace(/\/+$/, '');
-  const logo = `${base}/email/ajo-logo-white.png`;
+  const logo = `${base}/email/ajo-logo-color.png`;
+  const logoWhite = `${base}/email/ajo-logo-white.png`;
   const p = (html: string) =>
     `<p style="margin:0 0 16px;font:400 16px/1.65 ${FONT};color:${TEXT};">${html}</p>`;
 
   const hero = `
-    <tr><td style="background:${NAVY};background-image:linear-gradient(135deg,${NAVY} 0%,${NAVY_2} 100%);border-radius:24px 24px 0 0;padding:28px 32px 36px;">
+    <tr><td style="padding:24px 28px 18px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
-          <td valign="middle"><a href="${esc(base)}" target="_blank"><img src="${esc(logo)}" width="150" alt="Àjò Safe Journey" style="display:block;border:0;width:150px;height:auto;"></a></td>
-          ${c.icon ? `<td valign="middle" align="right"><div style="display:inline-block;width:52px;height:52px;line-height:52px;text-align:center;border-radius:16px;background:rgba(255,255,255,0.12);font-size:26px;">${c.icon}</div></td>` : ''}
+          <td valign="middle"><a href="${esc(base)}" target="_blank"><img src="${esc(logo)}" width="132" alt="Àjò Safe Journey" style="display:block;border:0;width:132px;height:auto;"></a></td>
+          ${c.eyebrow ? `<td valign="middle" align="right"><span style="display:inline-block;padding:7px 12px;border-radius:999px;background:${YELLOW};font:800 11px/1 ${FONT};letter-spacing:0.08em;text-transform:uppercase;color:${NAVY};">${esc(c.eyebrow)}</span></td>` : ''}
         </tr>
       </table>
-      ${c.eyebrow ? `<p style="margin:28px 0 0;"><span style="display:inline-block;padding:6px 12px;border-radius:999px;background:${YELLOW};font:700 11px/1 ${FONT};letter-spacing:0.08em;text-transform:uppercase;color:${NAVY};">${esc(c.eyebrow)}</span></p>` : ''}
-      <h1 style="margin:${c.eyebrow ? '16px' : '28px'} 0 0;font:800 28px/1.25 ${FONT};color:#ffffff;letter-spacing:-0.01em;">${esc(c.heading)}</h1>
-      ${c.intro ? `<p style="margin:12px 0 0;font:400 16px/1.55 ${FONT};color:#C9D6EA;">${esc(c.intro)}</p>` : ''}
+    </td></tr>
+    ${c.banner ? `<tr><td style="padding:0 16px;"><img src="${esc(`${base}/email/banners/${c.banner}.png`)}" width="568" alt="" style="display:block;border:0;width:100%;max-width:568px;height:auto;border-radius:20px;"></td></tr>` : ''}
+    <tr><td style="padding:28px 32px 0;">
+      <h1 style="margin:0;font:800 28px/1.25 ${FONT};color:${NAVY};letter-spacing:-0.01em;">${esc(c.heading)}</h1>
+      ${c.intro ? `<p style="margin:10px 0 0;font:400 17px/1.5 ${FONT};color:${MUTED};">${esc(c.intro)}</p>` : ''}
     </td></tr>`;
 
   const details = c.details?.length
@@ -145,7 +159,7 @@ export function renderEmail(
   <tr><td align="center" style="padding:28px 12px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:24px;">
       ${hero}
-      <tr><td style="padding:32px 32px 24px;">
+      <tr><td style="padding:24px 32px 28px;">
         ${c.paragraphs.map(p).join('\n')}
         ${details}
         ${steps}
@@ -156,7 +170,7 @@ export function renderEmail(
       <tr><td style="background:${NAVY};border-radius:0 0 24px 24px;padding:24px 32px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr>
-            <td valign="middle"><img src="${esc(logo)}" width="96" alt="Àjò" style="display:block;border:0;width:96px;height:auto;"></td>
+            <td valign="middle"><img src="${esc(logoWhite)}" width="96" alt="Àjò" style="display:block;border:0;width:96px;height:auto;"></td>
             <td valign="middle" align="right" style="font:600 13px/1.4 ${FONT};"><a href="${esc(base)}" target="_blank" style="color:${YELLOW};text-decoration:none;">Open Àjò →</a></td>
           </tr>
           <tr><td colspan="2" style="padding-top:14px;font:400 12px/1.6 ${FONT};color:#9FB3D1;">

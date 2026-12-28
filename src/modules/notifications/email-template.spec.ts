@@ -1,4 +1,5 @@
 import { esc, htmlToText, renderEmail } from './email-template';
+import { renderBasicEmail } from './email-template.basic';
 
 describe('email template', () => {
   it('escapes user-provided text', () => {
@@ -21,7 +22,7 @@ describe('email template', () => {
       },
       'https://app.example/',
     );
-    expect(html).toContain('https://app.example/email/ajo-logo-white.png');
+    expect(html).toContain('https://app.example/email/ajo-logo-color.png');
     expect(html).toContain('Welcome aboard, Tobi');
     expect(html).toContain('href="https://app.example/driver-invitations/abc"');
     expect(html).toContain('Preview line');
@@ -52,5 +53,37 @@ describe('email template', () => {
     expect(htmlToText('<p>One &amp; two</p><p>Three</p>')).toBe(
       'One & two\nThree',
     );
+  });
+
+  it('shows the illustrated banner for the email type', () => {
+    const { html } = renderEmail(
+      {
+        preheader: 'x',
+        heading: 'Welcome',
+        paragraphs: [],
+        banner: 'driver',
+        eyebrow: 'Driver invite',
+      },
+      'https://app.example',
+    );
+    expect(html).toContain('https://app.example/email/banners/driver.png');
+    expect(html).toContain('Driver invite');
+  });
+
+  it('keeps the basic design available (EMAIL_DESIGN=basic)', () => {
+    const { html, text } = renderBasicEmail(
+      {
+        preheader: 'x',
+        heading: 'Plain <b>',
+        paragraphs: ['Hello'],
+        banner: 'driver',
+        button: { label: 'Go', url: 'https://a.b' },
+      },
+      'https://a.b',
+    );
+    expect(html).toContain('https://a.b/email/ajo-logo.png');
+    expect(html).not.toContain('/email/banners/');
+    expect(html).toContain('Plain &lt;b&gt;');
+    expect(text).toContain('Go: https://a.b');
   });
 });

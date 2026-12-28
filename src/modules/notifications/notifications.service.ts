@@ -9,6 +9,7 @@ import {
 } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { esc, renderEmail, type EmailContent } from './email-template';
+import { renderBasicEmail } from './email-template.basic';
 import { EmailService } from './email.service';
 import { PushService } from './push.service';
 
@@ -118,7 +119,12 @@ export class NotificationsService {
 
   /** Sends one email in the Àjò layout (HTML + plain text). */
   private mail(to: string, subject: string, content: EmailContent) {
-    const { html, text } = renderEmail(content, this.appBaseUrl);
+    // EMAIL_DESIGN=basic switches back to the plain v1 layout.
+    const render =
+      this.config.get<string>('EMAIL_DESIGN') === 'basic'
+        ? renderBasicEmail
+        : renderEmail;
+    const { html, text } = render(content, this.appBaseUrl);
     return this.email.sendMail({ to, subject, html, text });
   }
 
@@ -165,7 +171,7 @@ export class NotificationsService {
           {
             preheader: `${school.name} is waiting for your review.`,
             eyebrow: 'Needs review',
-            icon: '🏫',
+            banner: 'review',
             heading: 'A new school is waiting for approval',
             intro:
               'Check their details, then approve or reject them from the tower.',
@@ -210,7 +216,7 @@ export class NotificationsService {
         await this.mail(admin.email, `School resubmitted: ${school.name}`, {
           preheader: `${school.name} updated its details and wants another review.`,
           eyebrow: 'Resubmitted',
-          icon: '🔁',
+          banner: 'review',
           heading: 'A school is ready for another look',
           intro: 'They updated their details after being rejected.',
           paragraphs: [
@@ -241,7 +247,7 @@ export class NotificationsService {
     await this.mail(mainAdmin.email, `${school.name} is approved on Àjò`, {
       preheader: 'Your school is approved. Here’s how to get started.',
       eyebrow: 'Approved',
-      icon: '🎉',
+      banner: 'approved',
       heading: 'You’re all set, your school is approved',
       intro: `${school.name} can now run its school transport on Àjò.`,
       paragraphs: [
@@ -279,7 +285,7 @@ export class NotificationsService {
       {
         preheader: `We couldn’t approve ${school.name} yet. Here’s why.`,
         eyebrow: 'Action needed',
-        icon: '📝',
+        banner: 'action',
         heading: 'Your registration needs a few changes',
         intro: 'Nothing is lost: fix the details below and resubmit.',
         paragraphs: [
@@ -308,7 +314,7 @@ export class NotificationsService {
       {
         preheader: `${school.name} invited you to manage its school transport on Àjò.`,
         eyebrow: 'Manager invite',
-        icon: '🤝',
+        banner: 'manager',
         heading: `Join ${school.name} on Àjò`,
         intro: 'You’ve been invited to help run the school’s transport.',
         paragraphs: [
@@ -338,7 +344,7 @@ export class NotificationsService {
         preheader:
           'Set up your driver account to see your bus, route and stops.',
         eyebrow: 'Driver invite',
-        icon: '🚌',
+        banner: 'driver',
         heading: `Welcome aboard, ${driver.firstName}`,
         intro: `${school.name} has added you as a driver.`,
         paragraphs: [
@@ -394,7 +400,7 @@ export class NotificationsService {
       {
         preheader: `${school.name} uses Àjò: see the school bus live and get alerts.`,
         eyebrow: 'Parent invite',
-        icon: '📍',
+        banner: 'parent',
         heading: 'Know exactly where the school bus is',
         intro: `${school.name} uses Àjò to keep parents updated.`,
         paragraphs: [
@@ -463,7 +469,7 @@ export class NotificationsService {
         ? 'Your Àjò parent account is ready.'
         : 'An update on your Àjò parent account.',
       eyebrow: approved ? 'Account approved' : 'Account update',
-      icon: approved ? '✅' : '📝',
+      banner: approved ? 'account' : 'action',
       heading: approved
         ? 'Your parent account is approved'
         : 'About your parent account',
@@ -512,7 +518,7 @@ export class NotificationsService {
         ? `You can now follow ${studentFirstName}’s school bus.`
         : 'An update on your request to link to a student.',
       eyebrow: approved ? 'Child linked' : 'Link request',
-      icon: approved ? '🧒' : '📝',
+      banner: approved ? 'child' : 'action',
       heading: approved
         ? `You’re now linked to ${studentFirstName}`
         : 'About your link request',
