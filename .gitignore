@@ -21,3 +21,7 @@ npm-debug.log*
 # PRDs and unnecessary markdown files
 *.md
 !README.md
+
+# e2e test output (screenshots, videos, logs)
+/e2e/out/
+!e2e/README.md
