@@ -6,6 +6,8 @@ export interface SendMailOptions {
   to: string;
   subject: string;
   html: string;
+  /** Plain-text version, sent alongside the HTML. */
+  text?: string;
 }
 
 /** Give up on a slow provider after this long (the user never waits for it). */
@@ -93,6 +95,7 @@ export class EmailService {
         to: options.to,
         subject: options.subject,
         html: options.html,
+        ...(options.text && { text: options.text }),
       });
       return;
     }
@@ -111,6 +114,7 @@ export class EmailService {
         to: [{ email: options.to }],
         subject: options.subject,
         htmlContent: options.html,
+        ...(options.text && { textContent: options.text }),
       }),
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     });

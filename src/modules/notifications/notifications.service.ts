@@ -8,6 +8,7 @@ import {
   UserRole,
 } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { esc, renderEmail, type EmailContent } from './email-template';
 import { EmailService } from './email.service';
 import { PushService } from './push.service';
 
@@ -115,6 +116,12 @@ export class NotificationsService {
     return this.config.get<string>('APP_BASE_URL', 'http://localhost:3000');
   }
 
+  /** Sends one email in the Àjò layout (HTML + plain text). */
+  private mail(to: string, subject: string, content: EmailContent) {
+    const { html, text } = renderEmail(content, this.appBaseUrl);
+    return this.email.sendMail({ to, subject, html, text });
+  }
+
   private async createInApp(
     userId: string,
     schoolId: string | null,
@@ -152,11 +159,22 @@ export class NotificationsService {
           `${school.name} was registered by ${mainAdmin.firstName} ${mainAdmin.lastName} and is pending approval.`,
           '/tower/schools',
         );
-        await this.email.sendMail({
-          to: admin.email,
-          subject: `New school registration: ${school.name}`,
-          html: `<p>A new school, <strong>${school.name}</strong>, was registered by ${mainAdmin.firstName} ${mainAdmin.lastName} (${mainAdmin.email}) and is awaiting approval.</p>`,
-        });
+        await this.mail(
+          admin.email,
+          `New school registration: ${school.name}`,
+          {
+            preheader: `${school.name} is waiting for your review.`,
+            heading: 'A new school is waiting for approval',
+            paragraphs: [
+              `<strong>${esc(school.name)}</strong> was just registered by ${esc(mainAdmin.firstName)} ${esc(mainAdmin.lastName)} (${esc(mainAdmin.email)}).`,
+              'Review their details and approve or reject the school from the Super Admin tower.',
+            ],
+            button: {
+              label: 'Review school',
+              url: `${this.appBaseUrl}/tower/schools`,
+            },
+          },
+        );
       }),
     );
   }
@@ -178,10 +196,16 @@ export class NotificationsService {
           `${school.name} updated its details after a rejection and is pending approval again.`,
           '/tower/schools',
         );
-        await this.email.sendMail({
-          to: admin.email,
-          subject: `School resubmitted: ${school.name}`,
-          html: `<p><strong>${school.name}</strong> updated its details after being rejected and is awaiting review again.</p>`,
+        await this.mail(admin.email, `School resubmitted: ${school.name}`, {
+          preheader: `${school.name} updated its details and wants another review.`,
+          heading: 'A school resubmitted for review',
+          paragraphs: [
+            `<strong>${esc(school.name)}</strong> updated its details after being rejected and is waiting for another review.`,
+          ],
+          button: {
+            label: 'Review school',
+            url: `${this.appBaseUrl}/tower/schools`,
+          },
         });
       }),
     );
@@ -199,10 +223,17 @@ export class NotificationsService {
       `${school.name} has been approved. You now have access to operational features.`,
       '/school/dashboard',
     );
-    await this.email.sendMail({
-      to: mainAdmin.email,
-      subject: `School approved: ${school.name}`,
-      html: `<p>Good news — <strong>${school.name}</strong> has been approved. You can now set up drivers, students, buses, and routes.</p>`,
+    await this.mail(mainAdmin.email, `${school.name} is approved on Àjò`, {
+      preheader: 'Your school is approved. Here’s how to get started.',
+      heading: 'Your school is approved',
+      paragraphs: [
+        `Hi ${esc(mainAdmin.firstName)}, good news: <strong>${esc(school.name)}</strong> has been approved on Àjò.`,
+        'You can now add your students and drivers, set up buses and routes, and invite parents so they can follow the school bus live.',
+      ],
+      button: {
+        label: 'Open your dashboard',
+        url: `${this.appBaseUrl}/school/dashboard`,
+      },
     });
   }
 
@@ -219,11 +250,23 @@ export class NotificationsService {
       `Your registration for ${school.name} was rejected. Reason: ${reason}`,
       '/school/dashboard',
     );
-    await this.email.sendMail({
-      to: mainAdmin.email,
-      subject: `School registration update: ${school.name}`,
-      html: `<p>Your registration for <strong>${school.name}</strong> was rejected.</p><p><strong>Reason:</strong> ${reason}</p><p>You may correct the information and resubmit for review.</p>`,
-    });
+    await this.mail(
+      mainAdmin.email,
+      `Your Àjò registration needs a few changes`,
+      {
+        preheader: `We couldn’t approve ${school.name} yet. Here’s why.`,
+        heading: 'Your registration needs a few changes',
+        paragraphs: [
+          `Hi ${esc(mainAdmin.firstName)}, we couldn’t approve <strong>${esc(school.name)}</strong> yet.`,
+        ],
+        callout: `<strong>Reason:</strong> ${esc(reason)}`,
+        button: {
+          label: 'Update your details',
+          url: `${this.appBaseUrl}/school/dashboard`,
+        },
+        note: 'Once you’ve made the changes, resubmit and we’ll review your school again.',
+      },
+    );
   }
 
   async notifyManagerInvited(
@@ -233,11 +276,20 @@ export class NotificationsService {
   ): Promise<void> {
     // Matches the frontend route /admin-invitations/[token].
     const acceptUrl = `${this.appBaseUrl}/admin-invitations/${encodeURIComponent(rawToken)}`;
-    await this.email.sendMail({
-      to: invitation.email,
-      subject: `You've been invited to manage ${school.name}`,
-      html: `<p>Hi ${invitation.firstName},</p><p>You have been invited to manage <strong>${school.name}</strong> on SchoolGuard.</p><p><a href="${acceptUrl}">Accept your invitation</a></p><p>This link expires and can only be used once.</p>`,
-    });
+    await this.mail(
+      invitation.email,
+      `You’re invited to help run ${school.name} on Àjò`,
+      {
+        preheader: `${school.name} invited you to manage its school transport on Àjò.`,
+        heading: `You’re invited to help run ${school.name}`,
+        paragraphs: [
+          `Hi ${esc(invitation.firstName)}, <strong>${esc(school.name)}</strong> has invited you to be a manager on Àjò.`,
+          'As a manager you can look after students, drivers, buses, routes and parents, and follow every trip live.',
+        ],
+        button: { label: 'Accept invitation', url: acceptUrl },
+        note: 'This link works once and expires soon. If you weren’t expecting it, you can ignore this email.',
+      },
+    );
   }
 
   async notifyDriverInvited(
@@ -247,11 +299,21 @@ export class NotificationsService {
   ): Promise<void> {
     // Matches the frontend route /driver-invitations/[token].
     const acceptUrl = `${this.appBaseUrl}/driver-invitations/${encodeURIComponent(rawToken)}`;
-    await this.email.sendMail({
-      to: driver.email,
-      subject: `${school.name} has added you as a driver on Àjò`,
-      html: `<p>Hi ${driver.firstName},</p><p><strong>${school.name}</strong> has added you as a driver on Àjò SchoolGuard.</p><p><a href="${acceptUrl}">Set up your driver account</a></p><p>This link can only be used once and expires in 7 days.</p>`,
-    });
+    await this.mail(
+      driver.email,
+      `${school.name} added you as a driver on Àjò`,
+      {
+        preheader:
+          'Set up your driver account to see your bus, route and stops.',
+        heading: `Welcome aboard, ${driver.firstName}`,
+        paragraphs: [
+          `<strong>${esc(school.name)}</strong> has added you as a driver on Àjò.`,
+          'Set up your account on your phone to see your bus, your route and stops, and the children to pick up. When you start a trip, parents can follow the bus live.',
+        ],
+        button: { label: 'Set up my account', url: acceptUrl },
+        note: 'Open this on the phone you’ll use while driving. The link works once and expires in 7 days.',
+      },
+    );
   }
 
   async notifyDriverAccepted(
@@ -283,11 +345,20 @@ export class NotificationsService {
     school: SchoolRef,
     url: string,
   ): Promise<void> {
-    await this.email.sendMail({
-      to: email,
-      subject: `Join ${school.name} on Àjò`,
-      html: `<p>Hello,</p><p><strong>${school.name}</strong> uses Àjò to keep parents updated about school transport.</p><p><a href="${url}">Create your parent account</a>, then add your child using their student ID and date of birth. The school will review your request.</p>`,
-    });
+    await this.mail(
+      email,
+      `Follow your child’s school bus with ${school.name}`,
+      {
+        preheader: `${school.name} uses Àjò: see the school bus live and get alerts.`,
+        heading: 'Follow your child’s school bus',
+        paragraphs: [
+          `Hello, <strong>${esc(school.name)}</strong> uses Àjò to keep parents updated about school transport.`,
+          'With Àjò you can see the bus on a live map, get an alert when it’s about 5 minutes from your stop, and know when your child has boarded and been dropped off.',
+          '<strong>To get started:</strong> create your parent account, then add your child using their student ID and date of birth. The school will confirm your request.',
+        ],
+        button: { label: 'Create my parent account', url },
+      },
+    );
   }
 
   /** In-app alert to the school's admins that a link request is waiting. */
@@ -338,10 +409,25 @@ export class NotificationsService {
       body,
       '/parent',
     );
-    await this.email.sendMail({
-      to: parent.email,
-      subject: title,
-      html: `<p>Hi ${parent.firstName},</p><p>${body}</p><p><a href="${this.appBaseUrl}/login">Sign in to Àjò</a></p>`,
+    await this.mail(parent.email, title, {
+      preheader: approved
+        ? 'Your Àjò parent account is ready.'
+        : 'An update on your Àjò parent account.',
+      heading: approved
+        ? 'Your parent account is approved'
+        : 'About your parent account',
+      paragraphs: [
+        `Hi ${esc(parent.firstName)},`,
+        approved
+          ? `<strong>${esc(school.name)}</strong> approved your Àjò parent account.`
+          : `<strong>${esc(school.name)}</strong> couldn’t approve your parent account.`,
+      ],
+      ...(!approved &&
+        reason && { callout: `<strong>Reason:</strong> ${esc(reason)}` }),
+      button: { label: 'Open Àjò', url: `${this.appBaseUrl}/app` },
+      ...(!approved && {
+        note: 'If you think this is a mistake, please contact the school.',
+      }),
     });
   }
 
@@ -368,10 +454,30 @@ export class NotificationsService {
       body,
       '/parent',
     );
-    await this.email.sendMail({
-      to: parent.email,
-      subject: title,
-      html: `<p>Hi ${parent.firstName},</p><p>${body}</p><p><a href="${this.appBaseUrl}/login">Sign in to Àjò</a></p>`,
+    await this.mail(parent.email, title, {
+      preheader: approved
+        ? `You can now follow ${studentFirstName}’s school bus.`
+        : 'An update on your request to link to a student.',
+      heading: approved
+        ? `You’re now linked to ${studentFirstName}`
+        : 'About your link request',
+      paragraphs: approved
+        ? [
+            `Hi ${esc(parent.firstName)}, <strong>${esc(school.name)}</strong> confirmed you as ${esc(studentFirstName)}’s parent or guardian.`,
+            `You can now see ${esc(studentFirstName)}’s bus, pickup stop and trips. Turn on alerts in the app to hear when the bus is close.`,
+          ]
+        : [
+            `Hi ${esc(parent.firstName)}, <strong>${esc(school.name)}</strong> couldn’t confirm your request to link to a student.`,
+          ],
+      ...(!approved &&
+        reason && { callout: `<strong>Reason:</strong> ${esc(reason)}` }),
+      button: {
+        label: approved ? `See ${studentFirstName}’s bus` : 'Open Àjò',
+        url: `${this.appBaseUrl}/app`,
+      },
+      ...(!approved && {
+        note: 'Check the student ID and date of birth, or contact the school.',
+      }),
     });
   }
 
