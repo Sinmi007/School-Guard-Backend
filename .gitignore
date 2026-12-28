@@ -25,3 +25,4 @@ npm-debug.log*
 # e2e test output (screenshots, videos, logs)
 /e2e/out/
 !e2e/README.md
+__pycache__/
