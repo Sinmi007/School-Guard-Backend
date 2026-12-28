@@ -55,19 +55,30 @@ describe('email template', () => {
     );
   });
 
-  it('shows the illustrated banner for the email type', () => {
-    const { html } = renderEmail(
+  it('shows the header card with its status, escaping its text', () => {
+    const { html, text } = renderEmail(
       {
         preheader: 'x',
         heading: 'Welcome',
         paragraphs: [],
-        banner: 'driver',
         eyebrow: 'Driver invite',
+        card: {
+          label: 'Driver account',
+          title: 'Liberty <Schools>',
+          status: { text: 'Ready to set up', tone: 'blue' },
+          rows: [{ label: 'Link expires', value: 'In 7 days' }],
+        },
       },
       'https://app.example',
     );
-    expect(html).toContain('https://app.example/email/banners/driver.png');
     expect(html).toContain('Driver invite');
+    expect(html).toContain('Liberty &lt;Schools&gt;');
+    expect(html).toContain('Ready to set up');
+    expect(html).toContain('In 7 days');
+    expect(html).not.toContain('/email/banners/');
+    expect(text).toContain(
+      'Driver account: Liberty <Schools> (Ready to set up)',
+    );
   });
 
   it('keeps the basic design available (EMAIL_DESIGN=basic)', () => {
@@ -76,7 +87,6 @@ describe('email template', () => {
         preheader: 'x',
         heading: 'Plain <b>',
         paragraphs: ['Hello'],
-        banner: 'driver',
         button: { label: 'Go', url: 'https://a.b' },
       },
       'https://a.b',
@@ -85,5 +95,19 @@ describe('email template', () => {
     expect(html).not.toContain('/email/banners/');
     expect(html).toContain('Plain &lt;b&gt;');
     expect(text).toContain('Go: https://a.b');
+  });
+
+  it('adds the product shot with alt text', () => {
+    const { html } = renderEmail(
+      {
+        preheader: 'x',
+        heading: 'Hi',
+        paragraphs: [],
+        image: { src: 'parent', alt: 'Parent app <map>' },
+      },
+      'https://app.example',
+    );
+    expect(html).toContain('https://app.example/email/shots/parent.jpg');
+    expect(html).toContain('alt="Parent app &lt;map&gt;"');
   });
 });

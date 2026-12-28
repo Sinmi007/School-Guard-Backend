@@ -26,3 +26,4 @@ npm-debug.log*
 /e2e/out/
 !e2e/README.md
 __pycache__/
+assets/email/shots/raw/

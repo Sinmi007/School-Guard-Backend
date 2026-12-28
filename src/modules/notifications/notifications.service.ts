@@ -171,21 +171,20 @@ export class NotificationsService {
           {
             preheader: `${school.name} is waiting for your review.`,
             eyebrow: 'Needs review',
-            banner: 'review',
+            card: {
+              label: 'New school',
+              title: school.name,
+              subtitle: `Registered by ${mainAdmin.firstName} ${mainAdmin.lastName}`,
+              status: { text: 'Awaiting review', tone: 'yellow' },
+            },
+            image: { src: 'tower', alt: 'The Àjò school approval queue' },
             heading: 'A new school is waiting for approval',
             intro:
               'Check their details, then approve or reject them from the tower.',
             paragraphs: [
               'A school has just signed up on Àjò and finished onboarding.',
             ],
-            details: [
-              { label: 'School', value: school.name },
-              {
-                label: 'Registered by',
-                value: `${mainAdmin.firstName} ${mainAdmin.lastName}`,
-              },
-              { label: 'Email', value: mainAdmin.email },
-            ],
+            details: [{ label: 'Contact email', value: mainAdmin.email }],
             button: {
               label: 'Review school',
               url: `${this.appBaseUrl}/tower/schools`,
@@ -216,13 +215,18 @@ export class NotificationsService {
         await this.mail(admin.email, `School resubmitted: ${school.name}`, {
           preheader: `${school.name} updated its details and wants another review.`,
           eyebrow: 'Resubmitted',
-          banner: 'review',
+          card: {
+            label: 'Resubmitted',
+            title: school.name,
+            subtitle: 'Details updated after a rejection',
+            status: { text: 'Awaiting review', tone: 'yellow' },
+          },
+          image: { src: 'tower', alt: 'The Àjò school approval queue' },
           heading: 'A school is ready for another look',
           intro: 'They updated their details after being rejected.',
           paragraphs: [
             `<strong>${esc(school.name)}</strong> made changes and asked for a new review.`,
           ],
-          details: [{ label: 'School', value: school.name }],
           button: {
             label: 'Review school',
             url: `${this.appBaseUrl}/tower/schools`,
@@ -247,7 +251,16 @@ export class NotificationsService {
     await this.mail(mainAdmin.email, `${school.name} is approved on Àjò`, {
       preheader: 'Your school is approved. Here’s how to get started.',
       eyebrow: 'Approved',
-      banner: 'approved',
+      card: {
+        label: 'Your school',
+        title: school.name,
+        subtitle: 'School transport on Àjò',
+        status: { text: 'Approved', tone: 'green' },
+      },
+      image: {
+        src: 'school',
+        alt: 'Àjò Control Tower with a bus on the live map',
+      },
       heading: 'You’re all set, your school is approved',
       intro: `${school.name} can now run its school transport on Àjò.`,
       paragraphs: [
@@ -285,7 +298,12 @@ export class NotificationsService {
       {
         preheader: `We couldn’t approve ${school.name} yet. Here’s why.`,
         eyebrow: 'Action needed',
-        banner: 'action',
+        card: {
+          label: 'Your school',
+          title: school.name,
+          subtitle: 'Registration',
+          status: { text: 'Changes needed', tone: 'red' },
+        },
         heading: 'Your registration needs a few changes',
         intro: 'Nothing is lost: fix the details below and resubmit.',
         paragraphs: [
@@ -314,15 +332,20 @@ export class NotificationsService {
       {
         preheader: `${school.name} invited you to manage its school transport on Àjò.`,
         eyebrow: 'Manager invite',
-        banner: 'manager',
+        card: {
+          label: 'Invitation',
+          title: school.name,
+          subtitle: `For ${invitation.firstName} · Manager`,
+          status: { text: 'Waiting for you', tone: 'blue' },
+        },
+        image: {
+          src: 'school',
+          alt: 'Àjò Control Tower with a bus on the live map',
+        },
         heading: `Join ${school.name} on Àjò`,
         intro: 'You’ve been invited to help run the school’s transport.',
         paragraphs: [
           `Hi ${esc(invitation.firstName)}, as a manager you can look after students, drivers, buses, routes and parents, and follow every trip live.`,
-        ],
-        details: [
-          { label: 'School', value: school.name },
-          { label: 'Role', value: 'Manager' },
         ],
         button: { label: 'Accept invitation', url: acceptUrl },
         note: 'This link works once and expires soon. If you weren’t expecting it, you can ignore this email.',
@@ -344,7 +367,20 @@ export class NotificationsService {
         preheader:
           'Set up your driver account to see your bus, route and stops.',
         eyebrow: 'Driver invite',
-        banner: 'driver',
+        card: {
+          label: 'Driver account',
+          title: school.name,
+          subtitle: `Driver · ${driver.firstName}`,
+          status: { text: 'Ready to set up', tone: 'blue' },
+          rows: [
+            { label: 'Works on', value: 'Your phone' },
+            { label: 'Link expires', value: 'In 7 days' },
+          ],
+        },
+        image: {
+          src: 'driver',
+          alt: 'The Àjò driver app showing the next stop',
+        },
         heading: `Welcome aboard, ${driver.firstName}`,
         intro: `${school.name} has added you as a driver.`,
         paragraphs: [
@@ -354,10 +390,6 @@ export class NotificationsService {
           'Tap the button below and choose a password.',
           'See your bus, your route and the children at each stop.',
           'Start a trip: parents follow the bus live, and the app guides you stop by stop.',
-        ],
-        details: [
-          { label: 'School', value: school.name },
-          { label: 'Link expires', value: 'In 7 days' },
         ],
         button: { label: 'Set up my account', url: acceptUrl },
         note: 'The link works once. If it expires, ask your school for a new one.',
@@ -400,7 +432,20 @@ export class NotificationsService {
       {
         preheader: `${school.name} uses Àjò: see the school bus live and get alerts.`,
         eyebrow: 'Parent invite',
-        banner: 'parent',
+        card: {
+          label: 'Live bus tracking',
+          title: school.name,
+          subtitle: 'School transport on Àjò',
+          status: { text: 'Available', tone: 'green' },
+          rows: [
+            { label: 'Bus location', value: 'Live map' },
+            { label: 'Alerts', value: '5 min before pickup' },
+          ],
+        },
+        image: {
+          src: 'parent',
+          alt: 'The Àjò parent app showing the bus 5 minutes away',
+        },
         heading: 'Know exactly where the school bus is',
         intro: `${school.name} uses Àjò to keep parents updated.`,
         paragraphs: [
@@ -469,7 +514,20 @@ export class NotificationsService {
         ? 'Your Àjò parent account is ready.'
         : 'An update on your Àjò parent account.',
       eyebrow: approved ? 'Account approved' : 'Account update',
-      banner: approved ? 'account' : 'action',
+      card: {
+        label: 'Parent account',
+        title: school.name,
+        subtitle: `For ${parent.firstName}`,
+        status: approved
+          ? { text: 'Approved', tone: 'green' }
+          : { text: 'Not approved', tone: 'red' },
+      },
+      ...(approved && {
+        image: {
+          src: 'parent',
+          alt: 'The Àjò parent app showing the bus 5 minutes away',
+        },
+      }),
       heading: approved
         ? 'Your parent account is approved'
         : 'About your parent account',
@@ -518,7 +576,20 @@ export class NotificationsService {
         ? `You can now follow ${studentFirstName}’s school bus.`
         : 'An update on your request to link to a student.',
       eyebrow: approved ? 'Child linked' : 'Link request',
-      banner: approved ? 'child' : 'action',
+      card: {
+        label: approved ? 'Linked child' : 'Link request',
+        title: approved ? studentFirstName : school.name,
+        subtitle: approved ? school.name : 'Student link request',
+        status: approved
+          ? { text: 'Linked', tone: 'green' }
+          : { text: 'Not confirmed', tone: 'red' },
+      },
+      ...(approved && {
+        image: {
+          src: 'parent',
+          alt: 'The Àjò parent app showing the bus 5 minutes away',
+        },
+      }),
       heading: approved
         ? `You’re now linked to ${studentFirstName}`
         : 'About your link request',

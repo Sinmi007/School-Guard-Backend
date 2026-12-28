@@ -1,5 +1,9 @@
 import { ConfigService } from '@nestjs/config';
-import { EmailService, parseFrom } from './email.service';
+import {
+  EmailService,
+  isReservedTestAddress,
+  parseFrom,
+} from './email.service';
 
 const config = (values: Record<string, string>) =>
   ({
@@ -82,5 +86,21 @@ describe('EmailService', () => {
     const started = Date.now();
     await svc.sendMail({ to: 'a@b.com', subject: 's', html: 'h' });
     expect(Date.now() - started).toBeLessThan(100);
+  });
+
+  it('never sends to reserved test domains like example.com', async () => {
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock;
+    const svc = new EmailService(config({ BREVO_API_KEY: 'k' }));
+    await svc.sendMail({
+      to: 'tunde-123@example.com',
+      subject: 's',
+      html: 'h',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(isReservedTestAddress('a@mail.example.org')).toBe(true);
+    expect(isReservedTestAddress('a@school.test')).toBe(true);
+    expect(isReservedTestAddress('parent@gmail.com')).toBe(false);
+    expect(isReservedTestAddress('x@myexample.com')).toBe(false);
   });
 });

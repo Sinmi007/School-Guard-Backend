@@ -2,7 +2,7 @@
  * BASIC email design (v1), kept so we can switch back: set EMAIL_DESIGN=basic.
  * White card on a grey page, logo above it, heading, paragraphs, one navy
  * button, small footer. Uses the same EmailContent as the rich design
- * (it ignores eyebrow, icon, intro, banner, details and steps).
+ * (it ignores eyebrow, intro, card, details and steps).
  */
 import { esc, htmlToText, type EmailContent } from './email-template';
 

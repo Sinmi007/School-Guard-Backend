@@ -1,45 +1,65 @@
 /**
- * The Àjò email layout (rich design). White header with the logo and a yellow
- * label, an illustrated banner, a big heading and intro, then paragraphs,
- * detail rows, numbered steps, a highlighted callout, a full-width yellow
- * button and a navy footer. The previous, plainer design is kept in
- * email-template.basic.ts (EMAIL_DESIGN=basic).
+ * The Àjò email layout ("product card" design, the default).
+ *
+ * A deep navy header with the white logo and a quiet label, holding a
+ * frosted card built in HTML (like a card in the app) that shows the subject
+ * of the email: a school, a child, a route, with a status chip. Below it a
+ * white body: heading, short text, a product shot (real app screen in a phone
+ * or browser frame), detail rows, numbered steps, a callout, one navy button,
+ * then a light footer.
+ *
+ * The plainer v1 layout is kept in email-template.basic.ts (EMAIL_DESIGN=basic).
  * Table-based with inline styles so it renders the same in Gmail, Outlook and
  * phone mail apps. Also produces a plain-text version.
  *
- * Pass user-provided values through esc() before putting them in HTML fields.
+ * Pass user-provided values through esc() before putting them in HTML fields
+ * (paragraphs, steps, callout, note). Card, details, heading and intro are
+ * plain text and escaped here.
  */
 
 const NAVY = '#0B2D5B';
-const NAVY_2 = '#123E7A';
+const NAVY_DEEP = '#081F40';
 const YELLOW = '#FFC107';
 const TEXT = '#334155';
 const MUTED = '#64748B';
-const PANEL = '#F4F7FB';
+const LINE = '#E7ECF3';
 const FONT = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+
+export type StatusTone = 'green' | 'yellow' | 'red' | 'blue';
+const TONES: Record<StatusTone, { dot: string; bg: string; text: string }> = {
+  green: { dot: '#34D399', bg: 'rgba(52,211,153,0.16)', text: '#A7F3D0' },
+  yellow: { dot: YELLOW, bg: 'rgba(255,193,7,0.16)', text: '#FDE68A' },
+  red: { dot: '#F87171', bg: 'rgba(248,113,113,0.16)', text: '#FECACA' },
+  blue: { dot: '#7DB3FF', bg: 'rgba(125,179,255,0.16)', text: '#CFE2FF' },
+};
+
+/** The card shown in the navy header (all plain text). */
+export interface EmailCard {
+  /** Small caps label, e.g. "Driver account". */
+  label: string;
+  /** The main thing, e.g. the school's name. */
+  title: string;
+  subtitle?: string;
+  status?: { text: string; tone: StatusTone };
+  /** Label/value pairs along the bottom of the card. */
+  rows?: { label: string; value: string }[];
+}
 
 export interface EmailContent {
   /** Inbox preview line (hidden in the body). */
   preheader: string;
-  /** Small label above the heading, e.g. "Driver invite". */
+  /** Quiet label in the header, e.g. "Driver invite". */
   eyebrow?: string;
   heading: string;
-  /** One line under the heading in the hero panel (plain text). */
+  /** One line under the heading (plain text). */
   intro?: string;
-  /** Illustration under the header: a file in the frontend's public/email/banners/
-      (source art: assets/email/banners.html). */
-  banner?:
-    | 'parent'
-    | 'driver'
-    | 'approved'
-    | 'action'
-    | 'manager'
-    | 'review'
-    | 'child'
-    | 'account';
+  card?: EmailCard;
+  /** Product shot under the heading: a real Àjò screen in a device frame
+      (frontend public/email/shots/<src>.jpg; made by assets/email/compose-shots.py). */
+  image?: { src: 'parent' | 'driver' | 'school' | 'tower'; alt: string };
   /** Body paragraphs of trusted HTML: escape any user data with esc(). */
   paragraphs: string[];
-  /** Label/value rows in a soft card (plain text, escaped here). */
+  /** Label/value rows (plain text, escaped here). */
   details?: { label: string; value: string }[];
   /** Numbered steps (trusted HTML). */
   steps?: string[];
@@ -78,38 +98,69 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
+function renderCard(card: EmailCard): string {
+  const tone = card.status ? TONES[card.status.tone] : null;
+  const rows = card.rows?.length
+    ? `<tr><td colspan="2" style="padding-top:18px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid rgba(255,255,255,0.12);">
+          <tr>${card.rows
+            .map(
+              (r) => `<td valign="top" style="padding-top:14px;">
+              <div style="font:600 10px/1.3 ${FONT};letter-spacing:0.08em;text-transform:uppercase;color:#8FA6C8;">${esc(r.label)}</div>
+              <div style="margin-top:4px;font:700 14px/1.35 ${FONT};color:#ffffff;">${esc(r.value)}</div>
+            </td>`,
+            )
+            .join('')}</tr>
+        </table>
+      </td></tr>`
+    : '';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);border-radius:16px;">
+    <tr><td style="padding:20px 22px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td valign="top" style="font:600 10px/1.3 ${FONT};letter-spacing:0.1em;text-transform:uppercase;color:#8FA6C8;">${esc(card.label)}</td>
+          ${
+            tone
+              ? `<td valign="top" align="right"><span style="display:inline-block;padding:5px 10px;border-radius:999px;background:${tone.bg};font:600 12px/1 ${FONT};color:${tone.text};white-space:nowrap;"><span style="color:${tone.dot};">●</span>&nbsp;${esc(card.status!.text)}</span></td>`
+              : ''
+          }
+        </tr>
+        <tr><td colspan="2" style="padding-top:10px;font:700 22px/1.25 ${FONT};color:#ffffff;">${esc(card.title)}</td></tr>
+        ${card.subtitle ? `<tr><td colspan="2" style="padding-top:4px;font:400 14px/1.45 ${FONT};color:#B8C7DD;">${esc(card.subtitle)}</td></tr>` : ''}
+        ${rows}
+      </table>
+    </td></tr>
+  </table>`;
+}
+
 export function renderEmail(
   c: EmailContent,
   appBaseUrl: string,
 ): { html: string; text: string } {
   const base = appBaseUrl.replace(/\/+$/, '');
-  const logo = `${base}/email/ajo-logo-color.png`;
   const logoWhite = `${base}/email/ajo-logo-white.png`;
+  const logoColor = `${base}/email/ajo-logo-color.png`;
   const p = (html: string) =>
     `<p style="margin:0 0 16px;font:400 16px/1.65 ${FONT};color:${TEXT};">${html}</p>`;
 
-  const hero = `
-    <tr><td style="padding:24px 28px 18px;">
+  const header = `
+    <tr><td style="background:${NAVY};background-image:linear-gradient(160deg,${NAVY} 0%,${NAVY_DEEP} 100%);border-radius:20px 20px 0 0;padding:28px 32px 32px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
-          <td valign="middle"><a href="${esc(base)}" target="_blank"><img src="${esc(logo)}" width="132" alt="Àjò Safe Journey" style="display:block;border:0;width:132px;height:auto;"></a></td>
-          ${c.eyebrow ? `<td valign="middle" align="right"><span style="display:inline-block;padding:7px 12px;border-radius:999px;background:${YELLOW};font:800 11px/1 ${FONT};letter-spacing:0.08em;text-transform:uppercase;color:${NAVY};">${esc(c.eyebrow)}</span></td>` : ''}
+          <td valign="middle"><a href="${esc(base)}" target="_blank"><img src="${esc(logoWhite)}" width="112" alt="Àjò Safe Journey" style="display:block;border:0;width:112px;height:auto;"></a></td>
+          ${c.eyebrow ? `<td valign="middle" align="right" style="font:600 11px/1 ${FONT};letter-spacing:0.12em;text-transform:uppercase;color:#8FA6C8;">${esc(c.eyebrow)}</td>` : ''}
         </tr>
       </table>
-    </td></tr>
-    ${c.banner ? `<tr><td style="padding:0 16px;"><img src="${esc(`${base}/email/banners/${c.banner}.png`)}" width="568" alt="" style="display:block;border:0;width:100%;max-width:568px;height:auto;border-radius:20px;"></td></tr>` : ''}
-    <tr><td style="padding:28px 32px 0;">
-      <h1 style="margin:0;font:800 28px/1.25 ${FONT};color:${NAVY};letter-spacing:-0.01em;">${esc(c.heading)}</h1>
-      ${c.intro ? `<p style="margin:10px 0 0;font:400 17px/1.5 ${FONT};color:${MUTED};">${esc(c.intro)}</p>` : ''}
+      ${c.card ? renderCard(c.card) : ''}
     </td></tr>`;
 
   const details = c.details?.length
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;background:${PANEL};border-radius:16px;">
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;border-top:1px solid ${LINE};">
         ${c.details
           .map(
-            (d, i) => `<tr>
-          <td style="padding:14px 18px;${i ? 'border-top:1px solid #E2E8F0;' : ''}font:400 14px/1.4 ${FONT};color:${MUTED};">${esc(d.label)}</td>
-          <td align="right" style="padding:14px 18px;${i ? 'border-top:1px solid #E2E8F0;' : ''}font:700 14px/1.4 ${FONT};color:${NAVY};">${esc(d.value)}</td>
+            (d) => `<tr>
+          <td style="padding:13px 0;border-bottom:1px solid ${LINE};font:400 14px/1.4 ${FONT};color:${MUTED};">${esc(d.label)}</td>
+          <td align="right" style="padding:13px 0;border-bottom:1px solid ${LINE};font:600 14px/1.4 ${FONT};color:${NAVY};">${esc(d.value)}</td>
         </tr>`,
           )
           .join('')}
@@ -121,8 +172,8 @@ export function renderEmail(
         ${c.steps
           .map(
             (s, i) => `<tr>
-          <td valign="top" width="44" style="padding:0 0 14px;"><div style="width:32px;height:32px;line-height:32px;text-align:center;border-radius:10px;background:${NAVY};font:800 13px/32px ${FONT};color:${YELLOW};">${String(i + 1).padStart(2, '0')}</div></td>
-          <td valign="top" style="padding:5px 0 14px;font:400 15px/1.55 ${FONT};color:${TEXT};">${s}</td>
+          <td valign="top" width="36" style="padding:0 0 14px;"><div style="width:24px;height:24px;border-radius:999px;border:1.5px solid ${NAVY};text-align:center;font:700 12px/24px ${FONT};color:${NAVY};">${i + 1}</div></td>
+          <td valign="top" style="padding:2px 0 14px;font:400 15px/1.55 ${FONT};color:${TEXT};">${s}</td>
         </tr>`,
           )
           .join('')}
@@ -131,17 +182,17 @@ export function renderEmail(
 
   const callout = c.callout
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;">
-        <tr><td style="background:#FFF8E1;border-left:4px solid ${YELLOW};border-radius:12px;padding:16px 18px;font:400 15px/1.6 ${FONT};color:${TEXT};">${c.callout}</td></tr>
+        <tr><td style="background:#FFFBEB;border-left:3px solid ${YELLOW};border-radius:8px;padding:14px 16px;font:400 15px/1.6 ${FONT};color:${TEXT};">${c.callout}</td></tr>
       </table>`
     : '';
 
   const button = c.button
-    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 18px;">
-        <tr><td align="center" bgcolor="${YELLOW}" style="border-radius:14px;">
-          <a href="${esc(c.button.url)}" target="_blank" style="display:block;padding:16px 24px;font:800 16px/1.2 ${FONT};color:${NAVY};text-decoration:none;border-radius:14px;">${esc(c.button.label)}</a>
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 16px;">
+        <tr><td align="center" bgcolor="${NAVY}" style="border-radius:12px;">
+          <a href="${esc(c.button.url)}" target="_blank" style="display:block;padding:15px 24px;font:700 15px/1.2 ${FONT};color:#ffffff;text-decoration:none;border-radius:12px;">${esc(c.button.label)}</a>
         </td></tr>
       </table>
-      <p style="margin:0 0 8px;font:400 12px/1.5 ${FONT};color:${MUTED};text-align:center;">Button not working? Paste this into your browser:<br><a href="${esc(c.button.url)}" style="color:${NAVY_2};word-break:break-all;">${esc(c.button.url)}</a></p>`
+      <p style="margin:0;font:400 12px/1.5 ${FONT};color:${MUTED};text-align:center;">Or paste this link into your browser:<br><a href="${esc(c.button.url)}" style="color:${MUTED};word-break:break-all;">${esc(c.button.url)}</a></p>`
     : '';
 
   const html = `<!DOCTYPE html>
@@ -153,29 +204,36 @@ export function renderEmail(
 <meta name="supported-color-schemes" content="light">
 <title>${esc(c.heading)}</title>
 </head>
-<body style="margin:0;padding:0;background:#E9EEF5;">
+<body style="margin:0;padding:0;background:#EEF1F5;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(c.preheader)}&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E9EEF5;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EEF1F5;">
   <tr><td align="center" style="padding:28px 12px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:24px;">
-      ${hero}
-      <tr><td style="padding:24px 32px 28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:20px;">
+      ${header}
+      <tr><td style="padding:32px 32px 28px;">
+        <h1 style="margin:0;font:700 26px/1.3 ${FONT};color:${NAVY};letter-spacing:-0.01em;">${esc(c.heading)}</h1>
+        ${c.intro ? `<p style="margin:8px 0 0;font:400 16px/1.55 ${FONT};color:${MUTED};">${esc(c.intro)}</p>` : ''}
+        <div style="height:24px;line-height:24px;">&nbsp;</div>
+        ${
+          c.image
+            ? `<img src="${esc(`${base}/email/shots/${c.image.src}.jpg`)}" width="536" alt="${esc(c.image.alt)}" style="display:block;border:0;width:100%;max-width:536px;height:auto;border-radius:14px;border:1px solid ${LINE};margin:0 0 24px;">`
+            : ''
+        }
         ${c.paragraphs.map(p).join('\n')}
         ${details}
         ${steps}
         ${callout}
         ${button}
-        ${c.note ? `<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #EEF2F7;font:400 13px/1.55 ${FONT};color:${MUTED};">${c.note}</p>` : ''}
+        ${c.note ? `<p style="margin:20px 0 0;padding-top:16px;border-top:1px solid ${LINE};font:400 13px/1.55 ${FONT};color:${MUTED};">${c.note}</p>` : ''}
       </td></tr>
-      <tr><td style="background:${NAVY};border-radius:0 0 24px 24px;padding:24px 32px;">
+      <tr><td style="background:#F7F9FC;border-top:1px solid ${LINE};border-radius:0 0 20px 20px;padding:22px 32px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr>
-            <td valign="middle"><img src="${esc(logoWhite)}" width="96" alt="Àjò" style="display:block;border:0;width:96px;height:auto;"></td>
-            <td valign="middle" align="right" style="font:600 13px/1.4 ${FONT};"><a href="${esc(base)}" target="_blank" style="color:${YELLOW};text-decoration:none;">Open Àjò →</a></td>
+            <td valign="middle"><img src="${esc(logoColor)}" width="84" alt="Àjò" style="display:block;border:0;width:84px;height:auto;"></td>
+            <td valign="middle" align="right" style="font:600 13px/1.4 ${FONT};"><a href="${esc(base)}" target="_blank" style="color:${NAVY};text-decoration:none;">Open Àjò →</a></td>
           </tr>
-          <tr><td colspan="2" style="padding-top:14px;font:400 12px/1.6 ${FONT};color:#9FB3D1;">
-            Safe school journeys for Nigerian schools.<br>
-            You’re getting this email because of your Àjò account or an invitation from a school.
+          <tr><td colspan="2" style="padding-top:12px;font:400 12px/1.6 ${FONT};color:${MUTED};">
+            Safe school journeys for Nigerian schools. You’re getting this email because of your Àjò account or an invitation from a school.
           </td></tr>
         </table>
       </td></tr>
@@ -185,11 +243,19 @@ export function renderEmail(
 </body>
 </html>`;
 
+  const card = c.card
+    ? [
+        `${c.card.label}: ${c.card.title}${c.card.status ? ` (${c.card.status.text})` : ''}`,
+        ...(c.card.subtitle ? [c.card.subtitle] : []),
+        ...(c.card.rows ?? []).map((r) => `${r.label}: ${r.value}`),
+        '',
+      ]
+    : [];
   const text = [
-    ...(c.eyebrow ? [c.eyebrow.toUpperCase()] : []),
     c.heading,
     ...(c.intro ? [c.intro] : []),
     '',
+    ...card,
     ...c.paragraphs.flatMap((x) => [htmlToText(x), '']),
     ...(c.details?.length
       ? [...c.details.map((d) => `${d.label}: ${d.value}`), '']

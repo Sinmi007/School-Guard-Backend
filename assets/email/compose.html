@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+  Frames the raw app screenshots (shots/raw/*.png) as email product shots.
+  Exported at 2× (1200×680) by compose-shots.py. Open with ?shot=parent|driver|school|tower.
+-->
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  .canvas { position: relative; width: 600px; height: 340px; overflow: hidden;
+    background: radial-gradient(120% 90% at 85% 0%, #FFF6D6 0%, rgba(255,246,214,0) 45%),
+                radial-gradient(90% 80% at 0% 100%, #DCE7F7 0%, rgba(220,231,247,0) 60%),
+                linear-gradient(180deg, #F4F7FC 0%, #EAF0F8 100%); }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(11,45,91,.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(11,45,91,.045) 1px, transparent 1px); background-size: 28px 28px;
+          mask-image: radial-gradient(70% 70% at 50% 40%, #000 30%, transparent 75%); }
+  /* phone */
+  .phone { position: absolute; top: 34px; width: 232px; border-radius: 38px; background: #0B1220; padding: 9px;
+    box-shadow: 0 30px 60px -12px rgba(11,45,91,.35), 0 12px 24px -8px rgba(11,45,91,.25), inset 0 0 0 1.5px #2A3550; }
+  .phone .screen { position: relative; border-radius: 30px; overflow: hidden; height: 470px; background: #fff; }
+  .phone .screen img { width: 100%; display: block; }
+  .phone .island { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 74px; height: 20px; border-radius: 12px; background: #0B1220; z-index: 2; }
+  .phone .status { height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 6px 22px 0 26px; font-size: 11.5px; font-weight: 700; }
+  .phone .status .r { display: flex; gap: 4px; align-items: center; }
+  /* browser */
+  .browser { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); width: 540px; border-radius: 12px; overflow: hidden; background: #fff;
+    box-shadow: 0 30px 60px -12px rgba(11,45,91,.32), 0 10px 22px -8px rgba(11,45,91,.22), 0 0 0 1px rgba(11,45,91,.08); }
+  .browser .bar { height: 30px; background: #F1F4F9; border-bottom: 1px solid #E3E8F0; display: flex; align-items: center; gap: 6px; padding: 0 12px; }
+  .browser .dot { width: 9px; height: 9px; border-radius: 50%; background: #D5DCE6; }
+  .browser .url { margin-left: 14px; flex: 1; height: 18px; border-radius: 6px; background: #fff; border: 1px solid #E3E8F0;
+    font-size: 9.5px; color: #64748B; display: flex; align-items: center; padding: 0 8px; gap: 5px; }
+  .browser img { width: 100%; display: block; }
+  /* floating notification */
+  .toast { position: absolute; display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,.96); border-radius: 16px; padding: 12px 14px;
+    box-shadow: 0 18px 40px -10px rgba(11,45,91,.30), 0 0 0 1px rgba(11,45,91,.06); width: 210px; }
+  .toast .ic { width: 34px; height: 34px; border-radius: 10px; background: #0B2D5B; display: grid; place-items: center; flex: none; }
+  .toast .t { font-size: 12px; font-weight: 700; color: #0B2D5B; line-height: 1.25; }
+  .toast .s { font-size: 10.5px; color: #64748B; margin-top: 2px; line-height: 1.3; }
+  .toast .app { font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #94A3B8; margin-bottom: 3px; }
+</style></head><body>
+<div class="canvas" id="canvas"><div class="grid"></div></div>
+<script>
+const shot = new URLSearchParams(location.search).get('shot') || 'parent';
+const c = document.getElementById('canvas');
+const raw = (n) => `shots/raw/${n}.png`;
+const busIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFC107" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="2.5"/><path d="M4 10h16M8 17v3M16 17v3"/></svg>';
+const pinIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#FFC107"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
+function phone(img, left, offsetY = 0, bar = '#0B2D5B', fg = '#fff') {
+  const icons = `<svg width="15" height="10" viewBox="0 0 17 11" fill="${fg}"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+    <svg width="22" height="11" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3" fill="none" stroke="${fg}" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="1.8" fill="${fg}"/><rect x="22.5" y="4" width="2" height="4" rx="1" fill="${fg}" opacity=".5"/></svg>`;
+  return `<div class="phone" style="left:${left}px"><div class="screen"><div class="island"></div>
+    <div class="status" style="background:${bar};color:${fg}"><span>9:41</span><span class="r">${icons}</span></div>
+    <img src="${raw(img)}" style="margin-top:${-offsetY}px"></div></div>`;
+}
+function toast(left, top, icon, title, sub) {
+  return `<div class="toast" style="left:${left}px;top:${top}px"><div class="ic">${icon}</div><div><div class="app">Àjò · now</div><div class="t">${title}</div><div class="s">${sub}</div></div></div>`;
+}
+function browser(img, path, offsetY = 0) {
+  return `<div class="browser"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="url"><svg width="9" height="9" viewBox="0 0 24 24" fill="#94A3B8"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></svg>school-guard-psi.vercel.app${path}</span></div>
+    <img src="${raw(img)}" style="margin-top:${-offsetY}px"></div>`;
+}
+const scenes = {
+  parent: phone('parent', 318, 0, '#0B2D5B', '#ffffff') + toast(70, 120, busIcon, 'GFA-01 is 5 min away', 'Get Ada ready at Sabo'),
+  driver: phone('driver', 318, 0, '#F8FAFC', '#0B1220') + toast(70, 120, pinIcon, 'Next stop: Sabo', '2 children · 3 min away'),
+  school: browser('school', '/school/control-tower', 0),
+  tower: browser('tower', '/tower/schools', 0),
+};
+c.insertAdjacentHTML('beforeend', scenes[shot]);
+</script>
+</body></html>

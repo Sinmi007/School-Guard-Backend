@@ -14,6 +14,18 @@ export interface SendMailOptions {
 const SEND_TIMEOUT_MS = 15_000;
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 
+/**
+ * Domains reserved for documentation and testing (RFC 2606 / 6761): mail to
+ * them can never be delivered, so we never try.
+ */
+export function isReservedTestAddress(to: string): boolean {
+  const domain = to.trim().toLowerCase().split('@').pop() ?? '';
+  return (
+    /^(.+\.)?example\.(com|net|org)$/.test(domain) ||
+    /\.(test|example|invalid|localhost)$/.test(domain)
+  );
+}
+
 /** "Àjò Safe Journey <hello@x.com>" → { name, email }. */
 export function parseFrom(from: string): { name?: string; email: string } {
   const m = from.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
@@ -71,6 +83,13 @@ export class EmailService {
 
   /** Queues the email and returns at once. Failures are logged, never thrown. */
   sendMail(options: SendMailOptions): Promise<void> {
+    if (isReservedTestAddress(options.to)) {
+      // Test accounts (e.g. e2e runs on the live site) would only bounce and hurt our sender reputation.
+      this.logger.log(
+        `[email skipped: test address] to=${options.to} subject="${options.subject}"`,
+      );
+      return Promise.resolve();
+    }
     if (!this.brevoKey && !this.transporter) {
       this.logger.log(
         `[email disabled] to=${options.to} subject="${options.subject}"`,
