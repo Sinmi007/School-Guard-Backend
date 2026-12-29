@@ -86,6 +86,9 @@ function parseCsv(buffer: Buffer): Promise<RawRow[]> {
           // Strip the UTF-8 BOM Excel adds, and surrounding whitespace.
           mapHeaders: ({ header }: { header: string }) =>
             header.replace(/^\uFEFF/, '').trim(),
+          // A CSV saved from Excel loses the phone's leading 0 too (see fixPhone()).
+          mapValues: ({ header, value }: { header: string; value: string }) =>
+            isPhoneHeader(header) ? restoreLeadingZero(value) : value,
         }),
       )
       .on('data', (row: RawRow) => {
@@ -120,9 +123,7 @@ async function parseXlsx(buffer: Buffer): Promise<RawRow[]> {
     headers[col] = cellToString(cell.value).trim();
   });
   // Which column (if any) holds guardian phone numbers — see fixPhone().
-  const phoneCol = headers.findIndex(
-    (h) => h && mapRow({ [h]: 'x' }).fields.guardianPhone !== undefined,
-  );
+  const phoneCol = headers.findIndex((h) => h && isPhoneHeader(h));
 
   const rows: RawRow[] = [];
   sheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
@@ -172,11 +173,20 @@ function cellToString(value: CellValue): string {
  */
 function fixPhone(value: CellValue): string {
   if (typeof value === 'number' && Number.isInteger(value)) {
-    const digits = String(value);
-    if (/^[789]\d{9}$/.test(digits)) return `0${digits}`;
-    return digits;
+    return restoreLeadingZero(String(value));
   }
   return cellToString(value);
+}
+
+/** "8012345678" (a Nigerian mobile that lost its 0) → "08012345678"; anything else unchanged. */
+function restoreLeadingZero(text: string): string {
+  const t = text.trim();
+  return /^[789]\d{9}$/.test(t) ? `0${t}` : text;
+}
+
+/** Whether a column header maps to the guardian phone field. */
+function isPhoneHeader(header: string): boolean {
+  return mapRow({ [header]: 'x' }).fields.guardianPhone !== undefined;
 }
 
 function tooManyRows() {

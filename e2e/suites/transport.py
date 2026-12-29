@@ -77,7 +77,29 @@ with S.browser() as b:
                                        'display_name': 'Kudirat Abiola Way, Oregun, Ikeja, Lagos, Nigeria',
                                        'address': {'road': 'Kudirat Abiola Way', 'suburb': 'Oregun', 'city': 'Ikeja'}}))
 
+    def photon_lookup(route):
+        """Use the real Photon type-ahead; Photon blocks IPs that send many requests (our test
+        machine got a 403), so fall back to a Photon-shaped reply and keep testing the app's UI."""
+        try:
+            resp = route.fetch(timeout=15_000)
+            if resp.ok:
+                route.fulfill(response=resp)
+                return
+        except Exception:  # noqa: BLE001
+            pass
+        state['photon_stubbed'] = True
+        feats = [
+            ([3.3577, 6.6137], {'name': 'Ikeja City Mall', 'street': 'Obafemi Awolowo Way', 'district': 'Alausa', 'city': 'Ikeja'}),
+            ([3.3515, 6.6016], {'name': 'Ikeja', 'city': 'Ikeja', 'state': 'Lagos'}),
+        ]
+        body = {'type': 'FeatureCollection', 'features': [
+            {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': c},
+             'properties': {**p, 'countrycode': 'NG', 'country': 'Nigeria', 'state': 'Lagos'}} for c, p in feats]}
+        route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'},
+                      body=json.dumps(body))
+
     page.route(re.compile(r'https://nominatim\.openstreetmap\.org/reverse'), reverse_lookup)
+    page.route(re.compile(r'https://photon\.komoot\.io/api'), photon_lookup)
     dialog = page.get_by_role('dialog')
     toast = page.get_by_role('status').filter(has_not_text=re.compile(r'^(Click the map|Search above)'))
     rows = page.locator('tbody tr')
@@ -363,6 +385,8 @@ def tenant_isolation():
 
 
 S.check("Tenant isolation: another school can't see or change our buses and routes", tenant_isolation)
+if state.get('photon_stubbed'):
+    print('NOTE  photon.komoot.io was unreachable (blocked this IP): place suggestions used a stubbed reply', flush=True)
 if state.get('reverse_stubbed'):
     print('NOTE  nominatim.openstreetmap.org was unreachable: the map-click address lookup used a stubbed reply', flush=True)
 S.finish()

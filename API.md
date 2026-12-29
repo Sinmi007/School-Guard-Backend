@@ -291,7 +291,7 @@ Full detail for one school including all memberships.
 
 ### `POST /super-admin/schools/:id/reject`
 
-`PENDING → REJECTED`. A `reason` is **required** (`400` otherwise) and stored
+`PENDING → REJECTED`. A `reason` of at least 10 characters is **required** (`400` otherwise) and stored
 with `rejectedAt` / `rejectedBy`. Audits `school_rejected` and emails the Main
 Admin with the reason.
 

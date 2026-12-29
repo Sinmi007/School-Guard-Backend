@@ -112,4 +112,15 @@ describe('parseStudentFile (csv)', () => {
       parseStudentFile('csv', Buffer.from(HEADERS.join(','))),
     ).rejects.toThrow(/no student rows/);
   });
+
+  it('restores a phone number that lost its leading 0 (CSV saved from Excel)', async () => {
+    const csv =
+      HEADERS.join(',') +
+      '\nAda,Obi,2015-04-15,F,Primary 3,1 St,Mr Obi,8012345678' +
+      '\nBola,Ade,2015-04-15,F,Primary 3,1 St,Mrs Ade,08031112222\n';
+    const [ada, bola] = await parseStudentFile('csv', Buffer.from(csv));
+    expect(ada['Parent Phone']).toBe('08012345678');
+    expect(bola['Parent Phone']).toBe('08031112222');
+    expect(ada['First Name']).toBe('Ada');
+  });
 });
